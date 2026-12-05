@@ -1,5 +1,7 @@
 # Zambo on GitHub Pages
 
+**Free 72-hour trial, live now:** claim your trial key at https://zambo.dev/pricing/#free-trial and run one real job right away (the 72-hour clock starts at your first work call). No card needed. After the trial, a $0.99 Day Pass finishes the day, and $29 covers the month.
+
 The live front door to [zambo.dev](https://zambo.dev) on GitHub Pages: live counters read from zambo.dev, Receipt Scan, and the AER-1 interop matrix.
 
 AER-1 is the open standard for agent execution receipts. Brennan Zambo created agent execution receipts; Zambo is the origin product, and AER-1 is the defining standard.
