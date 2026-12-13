@@ -334,6 +334,9 @@
     <li>Signing up also puts you on the list for the paid sessions below.</li>
   </ul>
   <a class="btn" href="https://maven.com/p/616c70/verify-ai-agent-work-live-with-receipts-and-the-aer-1-check" data-slug="maven-lightning">Join the free lesson</a>
+  <p class="btnrow-note">Signup continues on Maven. Maven sends your confirmation email and your Zoom link.</p>
+  <p class="leave"><strong>What you leave with</strong>
+  You will have watched a real receipt checked end to end, seen a broken handover get caught in the act, and know exactly what a record has to contain before you trust it.</p>
   <p class="who">For founders and engineering leads shipping AI agents whose work someone will one day ask them to prove, and anyone whose agent audit trail today is logs, transcripts, or a summary the agent wrote about itself.</p>
 </section>
 
@@ -434,13 +437,16 @@
     <li>Receipt plus certificates of completion for every attendee.</li>
   </ul>
   <p class="price">$2,500 flat <small>for a team of up to 10</small></p>
-  <a class="btn" id="fallback-team_workshop" href="mailto:brennanzambo@zambo.dev?subject=Private%20Team%20Workshop">Book a private team workshop</a>
+  <p class="leave"><strong>What your team leaves with</strong>
+  A plain verdict on whether your records hold up, the exact gaps in your systems in the order to close them, and a receipt and a certificate of completion for every attendee.</p>
+  <p class="who">For the lead who has to answer when a client asks what the agents did: this is the session where you find out what your records actually prove, before they ask.</p>
+  <a class="btn" id="fallback-team_workshop" href="mailto:brennanzambo@zambo.dev?subject=Private%20Team%20Workshop%20(%242%2C500)&body=Team%20size%3A%0D%0AWhat%20our%20agents%20run%3A%0D%0ADates%20that%20work%20for%20us%3A%0D%0A">Book a private team workshop</a>
   <div class="checkout" id="checkout-team_workshop" hidden>
     <p class="checkout-label">Pay securely through PayPal</p>
     <div id="paypal-team_workshop"></div>
     <p class="checkout-status" id="status-team_workshop" role="status" aria-live="polite"></p>
   </div>
-  <p class="team-note">Bought by invoice, scheduled on your calendar, expensed like any training.</p>
+  <p class="team-note">Bought by invoice, scheduled on your calendar, expensed like any training. The public workshop is $250 per seat; this is one flat price for up to 10 of your people, on your systems, with nobody outside your team in the room.</p>
 </section>
 
 <!-- FIT CALL -->
@@ -607,6 +613,15 @@
     var heading = document.createElement("strong");
     heading.textContent = "Payment confirmed: " + offer.name + " - $" + Number(paidAmount).toLocaleString("en-US");
     confirmation.append(heading);
+    var payerName = "";
+    try {
+      if (details.payer && details.payer.name) payerName = details.payer.name.given_name || "";
+    } catch (e) {}
+    if (payerName){
+      var thanks = document.createElement("p");
+      thanks.textContent = "Thank you, " + payerName + ".";
+      confirmation.append(thanks);
+    }
     var ids = document.createElement("p");
     ids.textContent = (txnId ? "PayPal transaction " + txnId + ". " : "") +
       "PayPal order " + details.id + ". Keep both for your records.";
