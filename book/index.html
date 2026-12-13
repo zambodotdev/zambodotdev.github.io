@@ -253,7 +253,11 @@
     background:rgba(255,251,243,.93);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
     border-top:1px solid var(--line2);padding:10px 14px calc(10px + env(safe-area-inset-bottom));
     gap:10px;box-shadow:0 -8px 28px rgba(146,96,40,.12);
+    transition:transform .25s ease;
   }
+  .stickybar.bar-clear{transform:translateY(110%)}
+  .pp-slot{margin:0 0 8px}
+  .pp-slot:empty{display:none;margin:0}
   .stickybar a{
     flex:1;text-align:center;text-decoration:none;font-weight:850;border-radius:14px;padding:13px 8px;font-size:1rem;
     transition:transform .15s ease;
@@ -269,6 +273,7 @@
     .price{font-size:1.75rem}
     section.offer{padding:28px 20px}
     .btn{display:block;text-align:center;margin-right:0}
+    .checkout{scroll-margin-bottom:120px}
     .stickybar{display:flex}
     .topbar .booklink{display:none}
     .livepill{margin-left:auto}
@@ -354,7 +359,7 @@
   <!-- WORKSHOP BUTTONS: the founding button is the live offer while founding seats last. When the founding counter reaches 10, remove the founding button and the founding price line above becomes "$300 per seat"; the standard button below is the workshop-list PayPal link. -->
   <p class="leave"><strong>What you leave with</strong>
   A verdict on your own agent audit trail (holds up, holds up with gaps, or will not survive review, said plainly in the room), the exact gap list for your system, the fix order, and a recording of the session with the teardown notes for your system.</p>
-  <p class="gate">Paying by card or Apple Pay: the PayPal checkout takes both. Apple Pay appears under More options on the PayPal screen.</p>
+  <p class="gate">Paying: where your device supports them, Apple Pay and Google Pay come first, then debit or credit card, then PayPal.</p>
   <a class="btn" id="fallback-workshop_founding" href="https://www.paypal.com/ncp/payment/5UZ6V8ER56LMW" data-slug="workshop-founding">Save my seat, $250</a>
   <div class="checkout" id="checkout-workshop_founding" hidden>
     <p class="checkout-label">Pay securely through PayPal</p>
@@ -466,7 +471,7 @@
     <li>Inside 7 days there is no refund, but the free transfer still applies, so the seat is never lost, only moved.</li>
     <li>If we cancel a session, you choose a full refund or the next date.</li>
     <li>If a payment lands after a date has filled, you choose a transfer to the next open date or a full refund.</li>
-    <li>Every seat comes with an itemized invoice and a certificate of completion for employer reimbursement, and PayPal Pay Later is available at checkout on the cohort seat. Card and Apple Pay are also available at checkout; Apple Pay appears under More options on the PayPal screen.</li>
+    <li>Every seat comes with an itemized invoice and a certificate of completion for employer reimbursement, and PayPal Pay Later is available at checkout on the cohort seat. Where your device supports them, Apple Pay and Google Pay come first at checkout, then debit or credit card, then PayPal.</li>
     <li>To transfer or refund, reply to your confirmation email or write to the address below.</li>
   </ul>
 </section>
@@ -530,6 +535,31 @@
       });
     }, {threshold: 0.12, rootMargin: '0px 0px -6% 0px'});
     items.forEach(function(el){ io.observe(el); });
+  }
+
+  /* Keep the mobile sticky bar from ever covering a PayPal button group
+     (defect found in the parent live browser walk, 2026-12-13): whenever a
+     checkout box reaches the bottom strip of the viewport, slide the bar
+     away; it returns when no checkout box is near the bottom. */
+  var stickyBar = document.querySelector('.stickybar');
+  var checkoutBoxes = document.querySelectorAll('.checkout');
+  if (stickyBar && checkoutBoxes.length){
+    if ('IntersectionObserver' in window){
+      var nearBottom = {};
+      var barIO = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){ nearBottom[e.target.id] = e.isIntersecting; });
+        var any = Object.keys(nearBottom).some(function(k){ return nearBottom[k]; });
+        stickyBar.classList.toggle('bar-clear', any);
+      }, {rootMargin: '0px 0px -86% 0px', threshold: 0});
+      checkoutBoxes.forEach(function(b){ barIO.observe(b); });
+    } else {
+      var barMO = new MutationObserver(function(){
+        var anyVisible = false;
+        checkoutBoxes.forEach(function(b){ if (!b.hidden) anyVisible = true; });
+        stickyBar.classList.toggle('bar-clear', anyVisible);
+      });
+      checkoutBoxes.forEach(function(b){ barMO.observe(b, {attributes: true, attributeFilter: ['hidden']}); });
+    }
   }
 })();
 </script>
@@ -644,47 +674,86 @@
     confirmation.scrollIntoView({ behavior: "smooth", block: "center" });
     message(product, "Payment confirmed.");
   }
+  /* Brennan's standing payment order (2026-12-13): Apple Pay first where the
+     device is eligible, Google Pay second where eligible, then debit or
+     credit card, and the PayPal branded buttons (PayPal, Pay Later) last.
+     One button instance per funding source, mounted into slots created in
+     exactly that DOM order; an ineligible wallet leaves an empty slot that
+     CSS collapses, so the remaining order always holds. */
+  var FUNDING_ORDER = ["APPLEPAY", "GOOGLEPAY", "CARD", "PAYPAL", "PAYLATER"];
   function mountButtons(product){
     var offer = OFFERS[product];
     var box = document.getElementById(offer.box);
     var fb = document.getElementById(offer.fallback);
+    var host = document.getElementById(offer.host);
+    if (!host) return;
     if (box) box.hidden = false;
-    paypal.Buttons({
-      style: { layout: "vertical", shape: "rect", label: "paypal", height: 48 },
-      createOrder: function(data, actions){
-        return actions.order.create({
-          purchase_units: [{
-            description: offer.name,
-            custom_id: product,
-            amount: { currency_code: "USD", value: offer.amount }
-          }]
-        });
-      },
-      onApprove: function(data, actions){
-        message(product, "Confirming your payment with PayPal...");
-        return actions.order.capture().then(function(details){
-          showConfirmation(product, details);
-        }).catch(function(){
-          message(product, "PayPal could not confirm checkout. Check PayPal activity before retrying.");
-        });
-      },
-      onCancel: function(){
-        message(product, "Checkout canceled. You were not charged.");
-      },
-      onError: function(){
-        message(product, "PayPal could not complete checkout. Check PayPal activity before retrying.");
+    var rendered = 0;
+    var settled = 0;
+    function settle(ok){
+      settled++;
+      if (ok){
+        rendered++;
+        if (fb) fb.style.display = "none";
       }
-    }).render("#" + offer.host).then(function(){
-      if (fb) fb.style.display = "none";
-    }).catch(function(){
-      if (box) box.hidden = true;
+      if (settled === FUNDING_ORDER.length && rendered === 0 && box) box.hidden = true;
+    }
+    FUNDING_ORDER.forEach(function(funding){
+      var slot = document.createElement("div");
+      slot.className = "pp-slot";
+      slot.setAttribute("data-funding", funding.toLowerCase());
+      host.append(slot);
+      if (!paypal.FUNDING || !paypal.FUNDING[funding]){ settle(false); return; }
+      var instance;
+      try {
+        instance = paypal.Buttons({
+          fundingSource: paypal.FUNDING[funding],
+          style: { layout: "vertical", shape: "rect", height: 48 },
+          createOrder: function(data, actions){
+            return actions.order.create({
+              purchase_units: [{
+                description: offer.name,
+                custom_id: product,
+                amount: { currency_code: "USD", value: offer.amount }
+              }]
+            });
+          },
+          onApprove: function(data, actions){
+            message(product, "Confirming your payment with PayPal...");
+            return actions.order.capture().then(function(details){
+              showConfirmation(product, details);
+            }).catch(function(){
+              message(product, "PayPal could not confirm checkout. Check PayPal activity before retrying.");
+            });
+          },
+          onCancel: function(){
+            message(product, "Checkout canceled. You were not charged.");
+          },
+          onError: function(){
+            message(product, "PayPal could not complete checkout. Check PayPal activity before retrying.");
+          }
+        });
+      } catch (e) {
+        settle(false);
+        return;
+      }
+      function attempt(){
+        instance.render(slot).then(function(){ settle(true); }).catch(function(){ settle(false); });
+      }
+      if (instance && typeof instance.isEligible === "function"){
+        instance.isEligible().then(function(eligible){
+          if (eligible) attempt(); else settle(false);
+        }).catch(function(){ settle(false); });
+      } else {
+        attempt();
+      }
     });
   }
   function loadSdk(){
     return new Promise(function(resolve, reject){
       var script = document.createElement("script");
       script.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(PP_CLIENT_ID) +
-        "&currency=USD&intent=capture&components=buttons&disable-funding=venmo";
+        "&currency=USD&intent=capture&components=buttons,applepay,googlepay&disable-funding=venmo";
       script.onload = resolve;
       script.onerror = function(){ reject(new Error("PayPal checkout could not load.")); };
       document.head.appendChild(script);
