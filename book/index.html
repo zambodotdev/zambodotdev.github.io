@@ -529,212 +529,159 @@
 </script>
 
 <script>
-/* On-page PayPal checkout for bookings, mirroring the proven zambo.dev/pilot flow.
-   Talks to the booking order API on zambo.dev (contract: POST /api/booking/paypal/create-order
-   and /api/booking/paypal/capture-order). Until that API is reachable from this origin,
-   the standard booking buttons above stay in place and nothing on this page changes
-   for a buyer. When the API answers, the PayPal buttons render in place, the buyer
-   pays in the on-page overlay, and the confirmation renders here. No step navigates
-   away from this page. */
+/* On-page PayPal checkout for bookings: pure client-side Smart Buttons.
+   This page completes purchases entirely on its own. No zambo.dev API call
+   happens anywhere in the purchase path. The PayPal client id below is the
+   public id the zambo.dev pilot flow serves to browsers (a client id is
+   public by design: it identifies the app, it is not a secret). Each button
+   builds its order in the browser with that offer's exact price, the buyer
+   pays inside the PayPal overlay without leaving this page, the capture
+   completes in the browser, and the confirmation renders in the panel at
+   the top of this page. PayPal emails the buyer their payment receipt
+   automatically. If the PayPal SDK cannot load or a button cannot render,
+   that offer's checkout box stays hidden and its standard booking button
+   above remains the path, so no buyer is ever worse off. */
 (function(){
-  var API = "https://zambo.dev";
-  var CREATE_URL = API + "/api/booking/paypal/create-order";
-  var CAPTURE_URL = API + "/api/booking/paypal/capture-order";
-  var CLIENT_ID_URL = API + "/api/zambo-pass/day/paypal-client-id";
-  var products = {
-    workshop_founding: { host: "paypal-workshop_founding", status: "status-workshop_founding", box: "checkout-workshop_founding", fallback: "fallback-workshop_founding" },
-    workshop_standard: { host: "paypal-workshop_standard", status: "status-workshop_standard", box: "checkout-workshop_standard", fallback: "fallback-workshop_standard" },
-    cohort: { host: "paypal-cohort", status: "status-cohort", box: "checkout-cohort", fallback: "fallback-cohort" },
-    coaching: { host: "paypal-coaching", status: "status-coaching", box: "checkout-coaching", fallback: "fallback-coaching" },
-    coaching_series: { host: "paypal-coaching_series", status: "status-coaching_series", box: "checkout-coaching_series", fallback: "fallback-coaching_series" },
-    team_workshop: { host: "paypal-team_workshop", status: "status-team_workshop", box: "checkout-team_workshop", fallback: "fallback-team_workshop" }
+  var PP_CLIENT_ID = "AWwiOUn5ep3xjv5cum-B4kQMtsPGDd2QqzaaKfCNepSLu-vQHM7nZmRmKzoaUSU5NhlFlawjrZg9p-9T";
+  var OFFERS = {
+    workshop_founding: {
+      host: "paypal-workshop_founding", status: "status-workshop_founding", box: "checkout-workshop_founding", fallback: "fallback-workshop_founding",
+      name: "Workshop seat, founding: AI Agent Audit Trails With AER-1",
+      amount: "250.00",
+      nextStep: "Your seat is saved. The workshop runs live every Thursday at 12:00 PM America/New_York, and the next session is Thursday, January 7, 2027. Questions before the session: email brennanzambo@zambo.dev."
+    },
+    workshop_standard: {
+      host: "paypal-workshop_standard", status: "status-workshop_standard", box: "checkout-workshop_standard", fallback: "fallback-workshop_standard",
+      name: "Workshop seat, standard: AI Agent Audit Trails With AER-1",
+      amount: "300.00",
+      nextStep: "Your seat is saved. The workshop runs live every Thursday at 12:00 PM America/New_York, and the next session is Thursday, January 7, 2027. Questions before the session: email brennanzambo@zambo.dev."
+    },
+    cohort: {
+      host: "paypal-cohort", status: "status-cohort", box: "checkout-cohort", fallback: "fallback-cohort",
+      name: "Cohort 1 seat: Agent Execution Receipts",
+      amount: "1000.00",
+      nextStep: "Your seat is saved. Cohort 1 runs 8 live sessions, Tuesdays and Thursdays, January 5 to 28, 2027, at 12:00 PM America/New_York. Questions before session 1: email brennanzambo@zambo.dev."
+    },
+    coaching: {
+      host: "paypal-coaching", status: "status-coaching", box: "checkout-coaching", fallback: "fallback-coaching",
+      name: "Coaching 1:1 session: Agent Audit Trail Review",
+      amount: "250.00",
+      nextStep: "Next step: email brennanzambo@zambo.dev with the times that suit you and we lock your slot.",
+      mailSubject: "Coaching scheduling",
+      mailLabel: "Email your times to lock your slot"
+    },
+    coaching_series: {
+      host: "paypal-coaching_series", status: "status-coaching_series", box: "checkout-coaching_series", fallback: "fallback-coaching_series",
+      name: "Coaching series, 4 sessions: Agent Audit Trail Review",
+      amount: "850.00",
+      nextStep: "Next step: email brennanzambo@zambo.dev with the times that suit you for session 1 and we lock your slots.",
+      mailSubject: "Coaching series scheduling",
+      mailLabel: "Email your times to lock your slots"
+    },
+    team_workshop: {
+      host: "paypal-team_workshop", status: "status-team_workshop", box: "checkout-team_workshop", fallback: "fallback-team_workshop",
+      name: "Private Team Workshop: AI Agent Audit Trails With AER-1",
+      amount: "2500.00",
+      nextStep: "Next step: email brennanzambo@zambo.dev with your team's availability and we schedule your 90 minute session on your calendar.",
+      mailSubject: "Private Team Workshop scheduling",
+      mailLabel: "Email your team's availability"
+    }
   };
-  var state = {};
-  Object.keys(products).forEach(function(k){ state[k] = { nonce: "", requestKey: "" }; });
 
   function message(product, text){
-    var node = document.getElementById(products[product].status);
+    var node = document.getElementById(OFFERS[product].status);
     if (node) node.textContent = text;
   }
-  function idempotencyKey(){
-    if (crypto.randomUUID) return crypto.randomUUID();
-    var bytes = new Uint8Array(24);
-    crypto.getRandomValues(bytes);
-    return Array.from(bytes, function(v){ return v.toString(16).padStart(2, "0"); }).join("");
-  }
-  function showRecovery(product, text, orderId, nonce){
-    var node = document.getElementById(products[product].status);
-    if (!node) return;
-    node.replaceChildren(document.createTextNode(text + " Do not pay again until this order is checked. "));
-    if (orderId && nonce){
-      var retry = document.createElement("button");
-      retry.type = "button";
-      retry.className = "btn secondary";
-      retry.textContent = "Retry payment confirmation";
-      retry.addEventListener("click", function(){ void captureApprovedOrder(product, orderId, nonce); });
-      node.append(retry);
+  function showConfirmation(product, details){
+    var offer = OFFERS[product];
+    var capture = null;
+    try {
+      capture = details.purchase_units[0].payments.captures[0];
+    } catch (e) {}
+    var txnId = capture && capture.id ? capture.id : "";
+    var paidAmount = capture && capture.amount && capture.amount.value ? capture.amount.value : offer.amount;
+    var confirmation = document.getElementById("booking-payment-confirmation");
+    if (!confirmation) return;
+    confirmation.replaceChildren();
+    confirmation.classList.add("show");
+    var heading = document.createElement("strong");
+    heading.textContent = "Payment confirmed: " + offer.name + " - $" + Number(paidAmount).toLocaleString("en-US");
+    confirmation.append(heading);
+    var ids = document.createElement("p");
+    ids.textContent = (txnId ? "PayPal transaction " + txnId + ". " : "") +
+      "PayPal order " + details.id + ". Keep both for your records.";
+    confirmation.append(ids);
+    var step = document.createElement("p");
+    step.textContent = offer.nextStep;
+    confirmation.append(step);
+    if (offer.mailSubject){
+      var linkP = document.createElement("p");
+      var a = document.createElement("a");
+      a.href = "mailto:brennanzambo@zambo.dev?subject=" + encodeURIComponent(offer.mailSubject) +
+        "&body=" + encodeURIComponent("PayPal order: " + details.id + (txnId ? ", transaction: " + txnId : "") + ". ");
+      a.textContent = offer.mailLabel;
+      linkP.append(a);
+      confirmation.append(linkP);
     }
-    var support = document.createElement("a");
-    support.href = "mailto:brennanzambo@zambo.dev?subject=Booking%20payment%20recovery&body=" +
-      encodeURIComponent("PayPal order: " + (orderId || "not available") + ". Please check whether payment completed before I retry.");
-    support.textContent = "Email payment support";
-    node.append(support);
-  }
-  function captureApprovedOrder(product, orderId, nonce){
-    if (!/^[A-Za-z0-9_-]{6,128}$/.test(orderId || "") || !nonce){
-      showRecovery(product, "We returned from PayPal without enough information to confirm the payment.", orderId, nonce);
-      return Promise.resolve();
-    }
-    message(product, "Confirming your payment with PayPal...");
-    return fetch(CAPTURE_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ orderID: orderId, checkout_nonce: nonce })
-    }).then(function(response){
-      return response.json().catch(function(){ return {}; }).then(function(result){
-        if (!response.ok || !result.success){
-          showRecovery(product, "PayPal has not confirmed this payment yet.", orderId, nonce);
-          return;
-        }
-        var confirmation = document.getElementById("booking-payment-confirmation");
-        confirmation.replaceChildren();
-        confirmation.classList.add("show");
-        var heading = document.createElement("strong");
-        heading.textContent = "Payment confirmed: " + result.product_name + " - $" + result.amount;
-        confirmation.append(heading);
-        var detail = document.createElement("p");
-        detail.textContent = (result.next_step || "You are booked.") + " Keep PayPal order " + result.order_id + " for your records.";
-        confirmation.append(detail);
-        if (result.session_link){
-          var linkP = document.createElement("p");
-          var a = document.createElement("a");
-          a.href = result.session_link;
-          a.textContent = "Your session link";
-          linkP.append(a);
-          confirmation.append(linkP);
-        }
-        if (result.email_sent){
-          var mailP = document.createElement("p");
-          mailP.textContent = "Your receipt and session details were also emailed to you.";
-          confirmation.append(mailP);
-        }
-        var followup = document.createElement("a");
-        followup.href = "mailto:brennanzambo@zambo.dev?subject=Booking%20confirmation&body=" +
-          encodeURIComponent("PayPal order: " + result.order_id);
-        followup.textContent = "Email booking support with this order number";
-        confirmation.append(followup);
-        confirmation.scrollIntoView({ behavior: "smooth", block: "center" });
-        message(products[result.product] ? result.product : product, "Payment confirmed.");
-        if (new URLSearchParams(location.search).get("booking_return") === "1"){
-          history.replaceState({}, "", "/book/");
-        }
-      });
-    }).catch(function(){
-      showRecovery(product, "We could not confirm the payment yet.", orderId, nonce);
-    });
+    var receipt = document.createElement("p");
+    receipt.textContent = "PayPal emails your payment receipt automatically.";
+    confirmation.append(receipt);
+    confirmation.scrollIntoView({ behavior: "smooth", block: "center" });
+    message(product, "Payment confirmed.");
   }
   function mountButtons(product){
-    var ids = products[product];
-    var box = document.getElementById(ids.box);
-    var fb = document.getElementById(ids.fallback);
+    var offer = OFFERS[product];
+    var box = document.getElementById(offer.box);
+    var fb = document.getElementById(offer.fallback);
     if (box) box.hidden = false;
     paypal.Buttons({
       style: { layout: "vertical", shape: "rect", label: "paypal", height: 48 },
-      createOrder: function(){
-        var checkout = state[product];
-        if (!checkout.requestKey) checkout.requestKey = idempotencyKey();
-        return fetch(CREATE_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify({ product: product, idempotency_key: checkout.requestKey })
-        }).then(function(response){
-          return response.json().catch(function(){ return {}; }).then(function(data){
-            if (!response.ok || !data.id || !data.checkout_nonce) throw new Error("Secure PayPal checkout could not start.");
-            checkout.nonce = data.checkout_nonce;
-            return data.id;
-          });
+      createOrder: function(data, actions){
+        return actions.order.create({
+          purchase_units: [{
+            description: offer.name,
+            custom_id: product,
+            amount: { currency_code: "USD", value: offer.amount }
+          }]
         });
       },
-      onApprove: function(data){
-        return captureApprovedOrder(product, data.orderID, state[product].nonce);
+      onApprove: function(data, actions){
+        message(product, "Confirming your payment with PayPal...");
+        return actions.order.capture().then(function(details){
+          showConfirmation(product, details);
+        }).catch(function(){
+          message(product, "PayPal could not confirm checkout. Check PayPal activity before retrying.");
+        });
       },
       onCancel: function(){
-        state[product] = { nonce: "", requestKey: "" };
         message(product, "Checkout canceled. You were not charged.");
       },
       onError: function(){
-        message(product, "PayPal could not confirm checkout. Check PayPal activity before retrying.");
+        message(product, "PayPal could not complete checkout. Check PayPal activity before retrying.");
       }
-    }).render("#" + ids.host).then(function(){
+    }).render("#" + offer.host).then(function(){
       if (fb) fb.style.display = "none";
     }).catch(function(){
       if (box) box.hidden = true;
     });
   }
-  function probeBackend(){
-    try {
-      if (sessionStorage.getItem("booking-checkout-live") === "1") return Promise.resolve(true);
-    } catch (e) {}
-    return fetch(CREATE_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ product: "workshop_founding", idempotency_key: idempotencyKey() })
-    }).then(function(response){
-      return response.json().catch(function(){ return {}; }).then(function(data){
-        var live = response.ok && !!data.id && !!data.checkout_nonce;
-        if (live){
-          try { sessionStorage.setItem("booking-checkout-live", "1"); } catch (e) {}
-        }
-        return live;
-      });
-    }).catch(function(){ return false; });
-  }
-  function loadSdk(clientId){
+  function loadSdk(){
     return new Promise(function(resolve, reject){
       var script = document.createElement("script");
-      script.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(clientId) + "&currency=USD&intent=capture&components=buttons&disable-funding=venmo";
+      script.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(PP_CLIENT_ID) +
+        "&currency=USD&intent=capture&components=buttons&disable-funding=venmo";
       script.onload = resolve;
       script.onerror = function(){ reject(new Error("PayPal checkout could not load.")); };
       document.head.appendChild(script);
     });
   }
-  function activate(){
-    fetch(CLIENT_ID_URL, { cache: "no-store" }).then(function(response){
-      if (!response.ok) throw new Error("PayPal is not available right now.");
-      return response.json();
-    }).then(function(data){
-      var clientId = data.clientId || data.client_id;
-      if (!clientId) throw new Error("PayPal is not available right now.");
-      return probeBackend().then(function(live){
-        if (!live) return;
-        return loadSdk(clientId).then(function(){
-          Object.keys(products).forEach(mountButtons);
-        });
-      });
-    }).catch(function(){
-      /* The booking API is not reachable from this origin yet, so the standard
-         booking buttons stay exactly as they are. */
-    });
-  }
-
-  var params = new URLSearchParams(location.search);
-  if (params.get("booking_return") === "1"){
-    var rProduct = products[params.get("product")] ? params.get("product") : "workshop_founding";
-    var rOrder = params.get("token") || "";
-    var rNonce = params.get("nonce") || "";
-    var rBox = document.getElementById(products[rProduct].box);
-    if (rBox) rBox.hidden = false;
-    if (rOrder && rNonce){
-      void captureApprovedOrder(rProduct, rOrder, rNonce);
-    } else {
-      showRecovery(rProduct, "We returned from PayPal but could not identify the order.", rOrder, rNonce);
-    }
-  } else {
-    activate();
-  }
-  if (params.has("booking_cancelled")){
-    Object.keys(products).forEach(function(k){ message(k, "Checkout canceled. You were not charged."); });
-  }
+  loadSdk().then(function(){
+    if (!window.paypal || !paypal.Buttons) return;
+    Object.keys(OFFERS).forEach(mountButtons);
+  }).catch(function(){
+    /* The PayPal SDK did not load, so every standard booking button above
+       stays exactly as it is. */
+  });
 })();
 </script>
 
