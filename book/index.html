@@ -220,6 +220,14 @@
   .btn.secondary{background:transparent;color:var(--amber-deep);border:2px solid rgba(199,116,20,.55);box-shadow:none}
   .btn.secondary:hover{background:rgba(247,207,165,.3)}
   .btnrow-note{font-size:.9rem;color:var(--faint);margin-top:8px}
+  .checkout{margin-top:6px}
+  .checkout-label{font-weight:700;color:var(--muted);font-size:.95rem;margin:14px 0 8px}
+  .checkout-status{font-size:.95rem;color:var(--muted);margin-top:10px}
+  .checkout-status:empty{margin:0}
+  .payment-confirmation{display:none;background:linear-gradient(180deg, var(--card2), var(--card));border:1px solid rgba(227,169,62,.65);border-radius:24px;padding:28px 32px;margin:30px 0;box-shadow:0 18px 44px rgba(146,96,40,.12)}
+  .payment-confirmation.show{display:block}
+  .payment-confirmation strong{font-size:1.2rem;display:block;margin-bottom:8px}
+  .payment-confirmation p{color:var(--muted);margin:6px 0}
 
   .fitcall{text-align:center;padding:30px 28px}
   .fitcall h2{margin-bottom:8px}
@@ -284,7 +292,7 @@
   <div class="topbar-in">
     <a class="name" href="https://zambo.dev">Brennan <span>Zambo</span></a>
     <div class="livepill"><span class="dot"></span><b id="pill-receipts">191,000+</b>&nbsp;verifiable receipts issued</div>
-    <a class="booklink" href="https://www.paypal.com/ncp/payment/5UZ6V8ER56LMW">Workshop Jan 7, $250</a>
+    <a class="booklink" href="#workshop">Workshop Jan 7, $250</a>
   </div>
 </div>
 
@@ -294,7 +302,7 @@
   <img class="avatar" src="brennan-headshot.jpg" alt="Brennan Zambo" width="118" height="118">
   <div class="eyebrow">Live sessions with Brennan Zambo</div>
   <h1>Come learn to prove what your <span class="hl">AI agents</span> did</h1>
-  <p class="lede">Hi, I am <strong>Brennan Zambo</strong>. I created agent execution receipts and wrote AER-1, the open standard for verifiable records of AI agent work (IETF Internet-Draft draft-zambo-aer1-26). I run Zambo in production: 154 tools behind one endpoint, <strong><span id="lede-receipts">191,000+</span> public verifiable receipts</strong> issued, and a public test corpus (kit 1.6.2, 144 vectors, 147 checks) that 36+ independent implementers build and verify against. In these sessions I teach the same checks I run myself, on your systems, live.</p>
+  <p class="lede">Hi, I am <strong>Brennan Zambo</strong>. I created agent execution receipts and wrote AER-1, the open standard for verifiable records of AI agent work (IETF Internet-Draft draft-zambo-aer1-26). I run Zambo in production: 154 tools behind one endpoint, <strong><span id="lede-receipts">191,000+</span> public verifiable receipts</strong> issued, and a public test corpus (kit 1.6.2, 144 vectors, 147 checks) that 50+ independent implementers build and verify against. In these sessions I teach the same checks I run myself, on your systems, live.</p>
   <p class="lede2">Come see how it works. The first lesson is free, and I would love to see you there.</p>
   <div class="stats">
     <div class="stat rv"><div class="num" id="stat-receipts">191,000+</div><div class="lab">Verifiable receipts</div></div>
@@ -311,6 +319,9 @@
 </header>
 
 <p class="startpointer rv">Not sure where to start? <strong>Start with the <a href="#free">free lesson</a>.</strong> One hour, no cost, and you will know exactly where you stand.</p>
+
+<!-- PAYMENT CONFIRMATION -->
+<section class="payment-confirmation" id="booking-payment-confirmation" role="status" aria-live="polite"></section>
 
 <!-- FREE: LIGHTNING LESSON -->
 <section class="offer featured rv" id="free">
@@ -341,8 +352,18 @@
   <p class="leave"><strong>What you leave with</strong>
   A verdict on your own agent audit trail (holds up, holds up with gaps, or will not survive review, said plainly in the room), the exact gap list for your system, the fix order, and a recording of the session with the teardown notes for your system.</p>
   <p class="gate">Paying by card or Apple Pay: the PayPal checkout takes both. Apple Pay appears under More options on the PayPal screen.</p>
-  <a class="btn" href="https://www.paypal.com/ncp/payment/5UZ6V8ER56LMW" data-slug="workshop-founding">Save my seat, $250</a>
-  <a class="btn secondary" href="https://www.paypal.com/ncp/payment/ZEVR4RS3PDD82" data-slug="workshop-list">Save a standard seat, $300</a>
+  <a class="btn" id="fallback-workshop_founding" href="https://www.paypal.com/ncp/payment/5UZ6V8ER56LMW" data-slug="workshop-founding">Save my seat, $250</a>
+  <div class="checkout" id="checkout-workshop_founding" hidden>
+    <p class="checkout-label">Pay securely through PayPal</p>
+    <div id="paypal-workshop_founding"></div>
+    <p class="checkout-status" id="status-workshop_founding" role="status" aria-live="polite"></p>
+  </div>
+  <a class="btn secondary" id="fallback-workshop_standard" href="https://www.paypal.com/ncp/payment/ZEVR4RS3PDD82" data-slug="workshop-list">Save a standard seat, $300</a>
+  <div class="checkout" id="checkout-workshop_standard" hidden>
+    <p class="checkout-label">Pay securely through PayPal</p>
+    <div id="paypal-workshop_standard"></div>
+    <p class="checkout-status" id="status-workshop_standard" role="status" aria-live="polite"></p>
+  </div>
   <p class="team-note">Bringing a team: seats are 20% off when 2 to 9 teammates book together, handled by invoice so the discount applies in one payment. Email <a href="mailto:brennanzambo@zambo.dev">brennanzambo@zambo.dev</a> with the seat count and names. Every seat comes with a payment receipt and, after the session, a certificate of completion for employer reimbursement, and a manager email template is available on request. Most attendees expense this session.</p>
   <p class="who">Not for general AI strategy or prompt tips, and not if you have no agent system in production or in build yet. There is nothing to tear down. Start with the free lesson.</p>
 </section>
@@ -360,7 +381,12 @@
   <p class="gate">Cohort 1 runs when its 12 seats are claimed. Seats are refundable in full until the cohort is confirmed.</p>
   <p class="leave"><strong>By the end you will have</strong>
   Verifiable receipts live on your own agent system, not a demo; a conformance run of your records against the public AER-1 corpus (kit 1.6.2, 144 vectors, 147 checks) with the results read and explained; an audit trail assembled the way an enterprise reviewer asks for it, plus the gap list for anything still missing; verified handover in your flow, with sign-off and a dispute record if it is challenged; and a plain verdict on your system, with the order to fix the rest.</p>
-  <a class="btn" href="https://www.paypal.com/ncp/payment/JJ58YYQYHLG3Y" data-slug="cohort-1">Save my cohort seat, $1,000</a>
+  <a class="btn" id="fallback-cohort" href="https://www.paypal.com/ncp/payment/JJ58YYQYHLG3Y" data-slug="cohort-1">Save my cohort seat, $1,000</a>
+  <div class="checkout" id="checkout-cohort" hidden>
+    <p class="checkout-label">Pay securely through PayPal</p>
+    <div id="paypal-cohort"></div>
+    <p class="checkout-status" id="status-cohort" role="status" aria-live="polite"></p>
+  </div>
   <p class="team-note">Bringing a team: seats are 20% off when 2 to 9 teammates book together, handled by invoice. Email <a href="mailto:brennanzambo@zambo.dev">brennanzambo@zambo.dev</a> with the seat count and names. Every seat comes with a payment receipt and a certificate of completion for employer reimbursement, and a manager email template is available on request. The list price is set for the employer-paid buyer, because that is who usually pays for a standard a whole team has to conform to.</p>
   <p class="who">You need an agent system in build or in production to get the full value. The capstone instruments your system, so bring one. The tools used in class start with a 72-hour free trial, and no paid tier is required for the course.</p>
   <p class="who">When Cohort 1 fills, this block becomes the Cohort 2 list: join it and your seat is held at the current $1,000 price before any increase notice goes out.</p>
@@ -380,8 +406,18 @@
   <p class="leave"><strong>What you leave with</strong>
   The verdict in writing, the fix list in priority order in writing, and pointers to the exact corpus vectors and checks relevant to your gaps, so your team can verify progress themselves.</p>
   <p class="who">How booking works: pay below, then reply to your confirmation email with the times that suit you and we lock your slot. Share your records ahead of the session if you can (a log export or run history is enough). One system per session.</p>
-  <a class="btn" href="https://www.paypal.com/ncp/payment/5JB3YC7LR5PVC" data-slug="coaching-session">Book coaching, $250</a>
-  <a class="btn secondary" href="https://www.paypal.com/ncp/payment/AGK96X43LNT7G" data-slug="coaching-pack">Book the series, $850</a>
+  <a class="btn" id="fallback-coaching" href="https://www.paypal.com/ncp/payment/5JB3YC7LR5PVC" data-slug="coaching-session">Book coaching, $250</a>
+  <div class="checkout" id="checkout-coaching" hidden>
+    <p class="checkout-label">Pay securely through PayPal</p>
+    <div id="paypal-coaching"></div>
+    <p class="checkout-status" id="status-coaching" role="status" aria-live="polite"></p>
+  </div>
+  <a class="btn secondary" id="fallback-coaching_series" href="https://www.paypal.com/ncp/payment/AGK96X43LNT7G" data-slug="coaching-pack">Book the series, $850</a>
+  <div class="checkout" id="checkout-coaching_series" hidden>
+    <p class="checkout-label">Pay securely through PayPal</p>
+    <div id="paypal-coaching_series"></div>
+    <p class="checkout-status" id="status-coaching_series" role="status" aria-live="polite"></p>
+  </div>
   <p class="who">Coaching is 1:1, so there is no team rate. For a whole team, the cohort is the right door. Not for general AI strategy, model selection, or prompt help: this hour is verification only. If you have no agent system yet, start with the workshop.</p>
 </section>
 
@@ -398,7 +434,12 @@
     <li>Receipt plus certificates of completion for every attendee.</li>
   </ul>
   <p class="price">$2,500 flat <small>for a team of up to 10</small></p>
-  <a class="btn" href="mailto:brennanzambo@zambo.dev?subject=Private%20Team%20Workshop">Book a private team workshop</a>
+  <a class="btn" id="fallback-team_workshop" href="mailto:brennanzambo@zambo.dev?subject=Private%20Team%20Workshop">Book a private team workshop</a>
+  <div class="checkout" id="checkout-team_workshop" hidden>
+    <p class="checkout-label">Pay securely through PayPal</p>
+    <div id="paypal-team_workshop"></div>
+    <p class="checkout-status" id="status-team_workshop" role="status" aria-live="polite"></p>
+  </div>
   <p class="team-note">Bought by invoice, scheduled on your calendar, expensed like any training.</p>
 </section>
 
@@ -434,8 +475,8 @@
 </div>
 
 <div class="stickybar">
-  <a class="free" href="https://maven.com/p/616c70/verify-ai-agent-work-live-with-receipts-and-the-aer-1-check">Free lesson</a>
-  <a class="paid" href="https://www.paypal.com/ncp/payment/5UZ6V8ER56LMW">Workshop, $250</a>
+  <a class="free" href="#free">Free lesson</a>
+  <a class="paid" href="#workshop">Workshop, $250</a>
 </div>
 
 <script>
@@ -483,6 +524,216 @@
       });
     }, {threshold: 0.12, rootMargin: '0px 0px -6% 0px'});
     items.forEach(function(el){ io.observe(el); });
+  }
+})();
+</script>
+
+<script>
+/* On-page PayPal checkout for bookings, mirroring the proven zambo.dev/pilot flow.
+   Talks to the booking order API on zambo.dev (contract: POST /api/booking/paypal/create-order
+   and /api/booking/paypal/capture-order). Until that API is reachable from this origin,
+   the standard booking buttons above stay in place and nothing on this page changes
+   for a buyer. When the API answers, the PayPal buttons render in place, the buyer
+   pays in the on-page overlay, and the confirmation renders here. No step navigates
+   away from this page. */
+(function(){
+  var API = "https://zambo.dev";
+  var CREATE_URL = API + "/api/booking/paypal/create-order";
+  var CAPTURE_URL = API + "/api/booking/paypal/capture-order";
+  var CLIENT_ID_URL = API + "/api/zambo-pass/day/paypal-client-id";
+  var products = {
+    workshop_founding: { host: "paypal-workshop_founding", status: "status-workshop_founding", box: "checkout-workshop_founding", fallback: "fallback-workshop_founding" },
+    workshop_standard: { host: "paypal-workshop_standard", status: "status-workshop_standard", box: "checkout-workshop_standard", fallback: "fallback-workshop_standard" },
+    cohort: { host: "paypal-cohort", status: "status-cohort", box: "checkout-cohort", fallback: "fallback-cohort" },
+    coaching: { host: "paypal-coaching", status: "status-coaching", box: "checkout-coaching", fallback: "fallback-coaching" },
+    coaching_series: { host: "paypal-coaching_series", status: "status-coaching_series", box: "checkout-coaching_series", fallback: "fallback-coaching_series" },
+    team_workshop: { host: "paypal-team_workshop", status: "status-team_workshop", box: "checkout-team_workshop", fallback: "fallback-team_workshop" }
+  };
+  var state = {};
+  Object.keys(products).forEach(function(k){ state[k] = { nonce: "", requestKey: "" }; });
+
+  function message(product, text){
+    var node = document.getElementById(products[product].status);
+    if (node) node.textContent = text;
+  }
+  function idempotencyKey(){
+    if (crypto.randomUUID) return crypto.randomUUID();
+    var bytes = new Uint8Array(24);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, function(v){ return v.toString(16).padStart(2, "0"); }).join("");
+  }
+  function showRecovery(product, text, orderId, nonce){
+    var node = document.getElementById(products[product].status);
+    if (!node) return;
+    node.replaceChildren(document.createTextNode(text + " Do not pay again until this order is checked. "));
+    if (orderId && nonce){
+      var retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "btn secondary";
+      retry.textContent = "Retry payment confirmation";
+      retry.addEventListener("click", function(){ void captureApprovedOrder(product, orderId, nonce); });
+      node.append(retry);
+    }
+    var support = document.createElement("a");
+    support.href = "mailto:brennanzambo@zambo.dev?subject=Booking%20payment%20recovery&body=" +
+      encodeURIComponent("PayPal order: " + (orderId || "not available") + ". Please check whether payment completed before I retry.");
+    support.textContent = "Email payment support";
+    node.append(support);
+  }
+  function captureApprovedOrder(product, orderId, nonce){
+    if (!/^[A-Za-z0-9_-]{6,128}$/.test(orderId || "") || !nonce){
+      showRecovery(product, "We returned from PayPal without enough information to confirm the payment.", orderId, nonce);
+      return Promise.resolve();
+    }
+    message(product, "Confirming your payment with PayPal...");
+    return fetch(CAPTURE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({ orderID: orderId, checkout_nonce: nonce })
+    }).then(function(response){
+      return response.json().catch(function(){ return {}; }).then(function(result){
+        if (!response.ok || !result.success){
+          showRecovery(product, "PayPal has not confirmed this payment yet.", orderId, nonce);
+          return;
+        }
+        var confirmation = document.getElementById("booking-payment-confirmation");
+        confirmation.replaceChildren();
+        confirmation.classList.add("show");
+        var heading = document.createElement("strong");
+        heading.textContent = "Payment confirmed: " + result.product_name + " - $" + result.amount;
+        confirmation.append(heading);
+        var detail = document.createElement("p");
+        detail.textContent = (result.next_step || "You are booked.") + " Keep PayPal order " + result.order_id + " for your records.";
+        confirmation.append(detail);
+        if (result.session_link){
+          var linkP = document.createElement("p");
+          var a = document.createElement("a");
+          a.href = result.session_link;
+          a.textContent = "Your session link";
+          linkP.append(a);
+          confirmation.append(linkP);
+        }
+        if (result.email_sent){
+          var mailP = document.createElement("p");
+          mailP.textContent = "Your receipt and session details were also emailed to you.";
+          confirmation.append(mailP);
+        }
+        var followup = document.createElement("a");
+        followup.href = "mailto:brennanzambo@zambo.dev?subject=Booking%20confirmation&body=" +
+          encodeURIComponent("PayPal order: " + result.order_id);
+        followup.textContent = "Email booking support with this order number";
+        confirmation.append(followup);
+        confirmation.scrollIntoView({ behavior: "smooth", block: "center" });
+        message(products[result.product] ? result.product : product, "Payment confirmed.");
+        if (new URLSearchParams(location.search).get("booking_return") === "1"){
+          history.replaceState({}, "", "/book/");
+        }
+      });
+    }).catch(function(){
+      showRecovery(product, "We could not confirm the payment yet.", orderId, nonce);
+    });
+  }
+  function mountButtons(product){
+    var ids = products[product];
+    var box = document.getElementById(ids.box);
+    var fb = document.getElementById(ids.fallback);
+    if (box) box.hidden = false;
+    paypal.Buttons({
+      style: { layout: "vertical", shape: "rect", label: "paypal", height: 48 },
+      createOrder: function(){
+        var checkout = state[product];
+        if (!checkout.requestKey) checkout.requestKey = idempotencyKey();
+        return fetch(CREATE_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({ product: product, idempotency_key: checkout.requestKey })
+        }).then(function(response){
+          return response.json().catch(function(){ return {}; }).then(function(data){
+            if (!response.ok || !data.id || !data.checkout_nonce) throw new Error("Secure PayPal checkout could not start.");
+            checkout.nonce = data.checkout_nonce;
+            return data.id;
+          });
+        });
+      },
+      onApprove: function(data){
+        return captureApprovedOrder(product, data.orderID, state[product].nonce);
+      },
+      onCancel: function(){
+        state[product] = { nonce: "", requestKey: "" };
+        message(product, "Checkout canceled. You were not charged.");
+      },
+      onError: function(){
+        message(product, "PayPal could not confirm checkout. Check PayPal activity before retrying.");
+      }
+    }).render("#" + ids.host).then(function(){
+      if (fb) fb.style.display = "none";
+    }).catch(function(){
+      if (box) box.hidden = true;
+    });
+  }
+  function probeBackend(){
+    try {
+      if (sessionStorage.getItem("booking-checkout-live") === "1") return Promise.resolve(true);
+    } catch (e) {}
+    return fetch(CREATE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({ product: "workshop_founding", idempotency_key: idempotencyKey() })
+    }).then(function(response){
+      return response.json().catch(function(){ return {}; }).then(function(data){
+        var live = response.ok && !!data.id && !!data.checkout_nonce;
+        if (live){
+          try { sessionStorage.setItem("booking-checkout-live", "1"); } catch (e) {}
+        }
+        return live;
+      });
+    }).catch(function(){ return false; });
+  }
+  function loadSdk(clientId){
+    return new Promise(function(resolve, reject){
+      var script = document.createElement("script");
+      script.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(clientId) + "&currency=USD&intent=capture&components=buttons&disable-funding=venmo";
+      script.onload = resolve;
+      script.onerror = function(){ reject(new Error("PayPal checkout could not load.")); };
+      document.head.appendChild(script);
+    });
+  }
+  function activate(){
+    fetch(CLIENT_ID_URL, { cache: "no-store" }).then(function(response){
+      if (!response.ok) throw new Error("PayPal is not available right now.");
+      return response.json();
+    }).then(function(data){
+      var clientId = data.clientId || data.client_id;
+      if (!clientId) throw new Error("PayPal is not available right now.");
+      return probeBackend().then(function(live){
+        if (!live) return;
+        return loadSdk(clientId).then(function(){
+          Object.keys(products).forEach(mountButtons);
+        });
+      });
+    }).catch(function(){
+      /* The booking API is not reachable from this origin yet, so the standard
+         booking buttons stay exactly as they are. */
+    });
+  }
+
+  var params = new URLSearchParams(location.search);
+  if (params.get("booking_return") === "1"){
+    var rProduct = products[params.get("product")] ? params.get("product") : "workshop_founding";
+    var rOrder = params.get("token") || "";
+    var rNonce = params.get("nonce") || "";
+    var rBox = document.getElementById(products[rProduct].box);
+    if (rBox) rBox.hidden = false;
+    if (rOrder && rNonce){
+      void captureApprovedOrder(rProduct, rOrder, rNonce);
+    } else {
+      showRecovery(rProduct, "We returned from PayPal but could not identify the order.", rOrder, rNonce);
+    }
+  } else {
+    activate();
+  }
+  if (params.has("booking_cancelled")){
+    Object.keys(products).forEach(function(k){ message(k, "Checkout canceled. You were not charged."); });
   }
 })();
 </script>
