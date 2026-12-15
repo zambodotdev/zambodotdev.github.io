@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to continue a ChatGPT conversation in Claude | Zambo</title>
+<meta name="description" content="You can't copy a live ChatGPT chat into Claude, but you can move the job. Get a wrap-up from ChatGPT, then continue in Claude by pasting it or opening one handover link.">
+<link rel="canonical" href="https://zambodotdev.github.io/continue-chatgpt-conversation-in-claude/">
+<meta property="og:title" content="How to continue a ChatGPT conversation in Claude | Zambo">
+<meta property="og:description" content="You can't copy a live ChatGPT chat into Claude, but you can move the job. Get a wrap-up from ChatGPT, then continue in Claude by pasting it or opening one handover link.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://zambodotdev.github.io/continue-chatgpt-conversation-in-claude/">
+<meta property="og:image" content="https://zambodotdev.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How to continue a ChatGPT conversation in Claude","acceptedAnswer":{"@type":"Answer","text":"You cannot copy a live ChatGPT chat into Claude. Ask ChatGPT for a handover with the goal, what is done, decisions, open questions and next step, then paste it into a new Claude chat. For one link both apps can open, create a handover at zambo.dev/continue and paste the pickup prompt into Claude."}},{"@type":"Question","name":"Does Claude get my whole ChatGPT history?","acceptedAnswer":{"@type":"Answer","text":"No. Claude gets what the handover contains. That is on purpose: a short handover leaves more room for the real work."}},{"@type":"Question","name":"Can I move the work back to ChatGPT later?","acceptedAnswer":{"@type":"Answer","text":"Yes. Ask Claude for a handover and use it in ChatGPT the same way. With a Zambo link, every hop can land on the same link."}},{"@type":"Question","name":"Do I need Zambo connected in both apps?","acceptedAnswer":{"@type":"Answer","text":"No. The app that picks up the job can use the pickup prompt from zambo.dev/continue."}},{"@type":"Question","name":"Is picking up a handover free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Creating a handover uses the free 72-hour trial or a pass. Pickup is always free."}}]}</script>
+<style>
+:root{color-scheme:dark;--bg:#0a0a08;--ink:#f4f5ef;--lime:#c6ff3d;--card:#171813;--line:#34382c;--mut:#a7ab9c}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:32px 22px 64px}
+a{color:var(--lime)}h1{font-size:2rem;line-height:1.2}h2{margin-top:2rem}h3{margin-bottom:.2rem}
+.short{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--lime);border-radius:8px;padding:14px 18px;margin:1.2rem 0}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;white-space:pre-wrap}
+.crumb{color:var(--mut);font-size:.9rem}.note{color:var(--mut);font-size:.9rem;margin-top:2rem}
+</style>
+</head>
+<body>
+<main>
+<p class="crumb"><a href="https://zambodotdev.github.io/">Zambo on GitHub Pages</a> / continue chatgpt conversation in claude</p>
+<h1>How to continue a ChatGPT conversation in Claude</h1>
+<div class="short"><strong>In short</strong><br>There is no button that copies a ChatGPT chat into Claude. Move the job instead: ask ChatGPT for a short handover (goal, what is done, decisions, next step), then paste it into a new Claude chat, or save it as one link with <a href="https://zambo.dev/continue/">Zambo</a> that Claude can open. A short handover also leaves Claude more room to work.</div>
+<p>People continue a ChatGPT conversation in Claude for simple reasons: ChatGPT hit a limit, the memory is full, or Claude is better at the next part of the job. The full transcript is rarely what you want. It is long, noisy and full of dead ends. What you want is the job: where it stands and what comes next.</p>
+<h2>Step 1: ask ChatGPT for a handover</h2>
+<p>If ChatGPT still answers, send this:</p>
+<pre>I'm moving this task to Claude. Write a handover for another AI with these headings:
+Goal, Context it needs, What's done, Decisions and why, Open questions, Next step.
+Keep exact names, numbers, code, commands and error messages.</pre>
+<p>If the chat has stopped taking messages, copy the last good plan or code block yourself. You need just enough for the next step.</p>
+<h2>Step 2: paste it into a new Claude chat</h2>
+<p>Open a new chat in Claude and paste the handover with one line on top: "You're picking up this task from another assistant. Continue from Next step and ask me before changing a decision." That works anywhere and needs no setup.</p>
+<h2>Step 3 (optional): use one link instead of copy and paste</h2>
+<p>Pasting works for one hop. It gets messy when you go back and forth, because each app ends up with a slightly different copy. A handover link keeps the goal, notes and next steps in one place.</p>
+<ol>
+<li>Go to <a href="https://zambo.dev/continue/">zambo.dev/continue/</a>, paste your wrap-up and create the link. Creating a handover uses a free 72-hour trial with a verified email, and no card is needed. Picking up a handover is always free.</li>
+<li>Copy the pickup prompt it gives you and paste it into Claude.</li>
+<li>Prefer to connect Claude directly? Add <code>https://zambo.dev/mcp</code> as a custom connector under Settings, Connectors. Steps for each app are at <a href="https://zambo.dev/add/">zambo.dev/add/</a>.</li>
+</ol>
+<p>Zambo removes emails, phone numbers and API keys before saving, but it can miss things. Take out passwords and anything private before you create a link.</p>
+<h2>Step 4: check the move worked</h2>
+<p>Ask Claude to repeat the goal and the next step in one sentence each. If it gets them wrong, fix the handover, not the chat.</p>
+<h2>Related guides on zambo.dev</h2>
+<ul>
+<li><a href="https://zambo.dev/answers/continue-claude-conversation-in-chatgpt/">Continue a Claude conversation in ChatGPT</a></li>
+<li><a href="https://zambo.dev/answers/how-to-move-a-chat-from-one-ai-to-another/">How to move a chat from one AI to another</a></li>
+<li><a href="https://zambo.dev/answers/share-memory-between-chatgpt-and-claude/">Share memory between ChatGPT and Claude</a></li>
+</ul>
+<p>Going the other way? See <a href="https://zambodotdev.github.io/move-from-claude-to-chatgpt-without-losing-context/">how to move from Claude to ChatGPT without losing context</a>.</p>
+<h2>FAQ</h2>
+<h3>How to continue a ChatGPT conversation in Claude</h3>
+<p>You cannot copy a live ChatGPT chat into Claude. Ask ChatGPT for a handover with the goal, what is done, decisions, open questions and next step, then paste it into a new Claude chat. For one link both apps can open, create a handover at zambo.dev/continue and paste the pickup prompt into Claude.</p>
+<h3>Does Claude get my whole ChatGPT history?</h3>
+<p>No. Claude gets what the handover contains. That is on purpose: a short handover leaves more room for the real work.</p>
+<h3>Can I move the work back to ChatGPT later?</h3>
+<p>Yes. Ask Claude for a handover and use it in ChatGPT the same way. With a Zambo link, every hop can land on the same link.</p>
+<h3>Do I need Zambo connected in both apps?</h3>
+<p>No. The app that picks up the job can use the pickup prompt from zambo.dev/continue.</p>
+<h3>Is picking up a handover free?</h3>
+<p>Yes. Creating a handover uses the free 72-hour trial or a pass. Pickup is always free.</p>
+<h2>More from Zambo</h2>
+<ul>
+<li><a href="https://zambo.dev/continue/">zambo.dev/continue/</a>: paste a wrap-up, get one link and a pickup prompt</li>
+<li><a href="https://zambo.dev">zambo.dev</a>: the verifiable work layer for AI</li>
+<li><a href="https://zambo.dev/aer-1/">AER-1</a>: the standard behind the verifiable receipts</li>
+<li><a href="https://rambozambodotdev.gitlab.io">Zambo on GitLab Pages</a> and <a href="https://zambodotdev.github.io/">on GitHub Pages</a></li>
+</ul>
+<p class="note">Built by Brennan Zambo. A verifiable receipt shows that a saved result has not changed since it was saved. It does not show that the result is right. Last checked against the live zambo.dev pages on December 15, 2026.</p>
+</main>
+</body>
+</html>
