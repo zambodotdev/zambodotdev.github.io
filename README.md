@@ -4,7 +4,7 @@
 
 The live front door to [zambo.dev](https://zambo.dev) on GitHub Pages: live counters read from zambo.dev, Receipt Scan, and the AER-1 interop matrix.
 
-AER-1 is the open standard for agent execution receipts. Brennan Zambo created agent execution receipts; Zambo is the origin product, and AER-1 is the defining standard.
+AER-1 is the open standard for agent execution receipts. Brennan Zambo created agent execution receipts; Zambo is the origin product.
 
 - Live site: https://zambodotdev.github.io/
 - Receipt Scan (check every receipt in a page at once): https://zambodotdev.github.io/receipt-scan/
