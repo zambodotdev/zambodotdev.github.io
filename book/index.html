@@ -441,19 +441,26 @@
 </script>
 
 <script>
-/* On-page PayPal checkout for bookings: pure client-side Smart Buttons.
-   This page completes purchases entirely on its own. No zambo.dev API call
-   happens anywhere in the purchase path. The PayPal client id below is the
-   public id the zambo.dev pilot flow serves to browsers (a client id is
-   public by design: it identifies the app, it is not a secret). Each button
-   builds its order in the browser with that offer's exact price, the buyer
-   pays inside the PayPal overlay without leaving this page, the capture
-   completes in the browser, and the confirmation renders in the panel at
-   the top of this page. PayPal emails the buyer their payment receipt
-   automatically. If the PayPal SDK cannot load or no button can render
-   on the buyer's device, that offer's section shows a plain message with
-   the email booking route instead. There is no off-page purchase link
-   anywhere on this page, by design. */
+/* On-page PayPal checkout for bookings. Card, PayPal, and Pay Later run as
+   Smart Buttons and complete entirely in the browser. Apple Pay and Google
+   Pay use PayPal's dedicated wallet components (paypal.Applepay() and
+   paypal.Googlepay()): the Buttons component has no supported route for
+   Google Pay at all, and PayPal's Apple Pay guide prescribes the dedicated
+   component with its own button and session flow. In both wallet flows,
+   PayPal's guides create and capture the order through server-side Orders
+   v2 API endpoints, because the wallet confirmOrder() call only attaches
+   the buyer's wallet payment to an order that already exists. The wallet
+   buttons therefore post to the bookings endpoint named by
+   WALLET_ORDERS_ENDPOINT below. Until that endpoint is configured, the
+   Google Pay slot stays empty like any ineligible wallet, and the Apple
+   Pay button renders on eligible devices but explains on tap that wallet
+   checkout is being switched on. The PayPal client id below is public by
+   design: it identifies the app, it is not a secret. The client secret
+   never appears in this page; it belongs in the bookings endpoint's server
+   environment only. If the PayPal SDK cannot load or no button can render
+   on the buyer's device, the offer section shows a plain message with the
+   email booking route instead. There is no off-page purchase link anywhere
+   on this page, by design. */
 (function(){
   var PP_CLIENT_ID = "AWwiOUn5ep3xjv5cum-B4kQMtsPGDd2QqzaaKfCNepSLu-vQHM7nZmRmKzoaUSU5NhlFlawjrZg9p-9T";
   var OFFERS = {
@@ -466,6 +473,21 @@
       mailLabel: "Email your times to lock your slot"
     }
   };
+
+  /* Bookings endpoint for the wallet flows (Apple Pay / Google Pay).
+     Contract the endpoint must implement:
+       POST {endpoint}/orders
+         -> creates a PayPal order for the coaching purchase unit
+            (description: the offer name, custom_id: "coaching",
+             amount: USD 250.00, intent CAPTURE) and returns the PayPal
+            order JSON, which must include its "id".
+       POST {endpoint}/orders/{id}/capture
+         -> captures that order and returns the captured PayPal order JSON
+            (purchase_units[0].payments.captures[0] and payer populated),
+            the same shape the Smart Buttons capture returns.
+     The endpoint authenticates to PayPal server-side with the app client
+     id and client secret. Empty string = not configured yet. */
+  var WALLET_ORDERS_ENDPOINT = "";
 
   function message(product, text){
     var node = document.getElementById(OFFERS[product].status);
@@ -517,16 +539,219 @@
     confirmation.scrollIntoView({ behavior: "smooth", block: "center" });
     message(product, "Payment confirmed.");
   }
+
+  /* Wallet order create/capture through the bookings endpoint. Both wallet
+     components confirm the buyer's wallet payment against an order id, so
+     the order is created before confirmation and captured after it, exactly
+     as PayPal's Apple Pay and Google Pay guides lay out. */
+  function createWalletOrder(){
+    return fetch(WALLET_ORDERS_ENDPOINT + "/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}"
+    }).then(function(res){
+      if (!res.ok) throw new Error("orders " + res.status);
+      return res.json();
+    }).then(function(order){
+      if (!order || !order.id) throw new Error("orders response had no id");
+      return order.id;
+    });
+  }
+  function captureWalletOrder(orderId){
+    return fetch(WALLET_ORDERS_ENDPOINT + "/orders/" + encodeURIComponent(orderId) + "/capture", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}"
+    }).then(function(res){
+      if (!res.ok) throw new Error("capture " + res.status);
+      return res.json();
+    });
+  }
+
+  /* Apple Pay, PayPal's prescribed route: the dedicated paypal.Applepay()
+     component. The button is Apple's own <apple-pay-button> element; the
+     payment sheet is an ApplePaySession created inside the click handler;
+     merchant validation and order confirmation go through the component.
+     The button renders only when the device can make Apple Pay payments
+     AND PayPal's config() reports this merchant eligible. */
+  function mountApplePay(product, slot, settleOnce){
+    if (!window.ApplePaySession || typeof ApplePaySession.canMakePayments !== "function" || !ApplePaySession.canMakePayments()){
+      settleOnce(false); return;
+    }
+    if (!window.paypal || typeof paypal.Applepay !== "function"){ settleOnce(false); return; }
+    var applepay;
+    try { applepay = paypal.Applepay(); } catch (e) { settleOnce(false); return; }
+    applepay.config().then(function(cfg){
+      if (!cfg || !cfg.isEligible){ settleOnce(false); return; }
+      slot.innerHTML = '<apple-pay-button buttonstyle="black" type="buy" locale="en-US" style="display:block;width:100%;height:48px;--apple-pay-button-width:100%;--apple-pay-button-height:48px;--apple-pay-button-border-radius:4px;"></apple-pay-button>';
+      var btn = slot.querySelector("apple-pay-button");
+      if (!btn){ settleOnce(false); return; }
+      btn.addEventListener("click", function(){ onApplePayClicked(product, applepay, cfg); });
+      settleOnce(true);
+    }).catch(function(){ settleOnce(false); });
+  }
+  function onApplePayClicked(product, applepay, cfg){
+    var offer = OFFERS[product];
+    if (!WALLET_ORDERS_ENDPOINT){
+      message(product, "Apple Pay booking is being switched on. Card and PayPal below work now, or email rambozambo@muse.ai and we will book you directly.");
+      return;
+    }
+    var paymentRequest = {
+      countryCode: cfg.countryCode,
+      currencyCode: cfg.currencyCode || "USD",
+      merchantCapabilities: cfg.merchantCapabilities,
+      supportedNetworks: cfg.supportedNetworks,
+      requiredBillingContactFields: ["name", "email", "postalAddress"],
+      total: { label: "Zambo", type: "final", amount: offer.amount }
+    };
+    var session;
+    try {
+      session = new ApplePaySession(4, paymentRequest);
+    } catch (e) {
+      message(product, "Apple Pay could not start on this device. Card and PayPal below work now.");
+      return;
+    }
+    session.onvalidatemerchant = function(event){
+      applepay.validateMerchant({
+        validationUrl: event.validationURL,
+        displayName: "Zambo"
+      }).then(function(validateResult){
+        session.completeMerchantValidation(validateResult.merchantSession);
+      }).catch(function(){
+        session.abort();
+      });
+    };
+    session.onpaymentauthorized = function(event){
+      var orderId = null;
+      createWalletOrder().then(function(id){
+        orderId = id;
+        return applepay.confirmOrder({
+          orderId: id,
+          token: event.payment.token,
+          billingContact: event.payment.billingContact
+        });
+      }).then(function(){
+        session.completePayment(ApplePaySession.STATUS_SUCCESS);
+        return captureWalletOrder(orderId);
+      }).then(function(details){
+        showConfirmation(product, details);
+      }).catch(function(){
+        try { session.completePayment(ApplePaySession.STATUS_FAILURE); } catch (e) {}
+        message(product, "Apple Pay could not complete checkout. Check your wallet activity before retrying, or use card or PayPal below.");
+      });
+    };
+    session.oncancel = function(){
+      message(product, "Checkout canceled. You were not charged.");
+    };
+    session.begin();
+  }
+
+  /* Google Pay, PayPal's prescribed route: the dedicated
+     paypal.Googlepay() component together with Google's PaymentsClient.
+     Google's own button is rendered only after config() reports this
+     merchant eligible and isReadyToPay() confirms the device. The whole
+     mount stays behind the WALLET_ORDERS_ENDPOINT flag: without the
+     bookings endpoint the flow cannot create or capture an order, so the
+     slot settles empty instead of offering a button that cannot finish. */
+  function mountGooglePay(product, slot, settleOnce){
+    if (!WALLET_ORDERS_ENDPOINT){ settleOnce(false); return; }
+    if (!window.paypal || typeof paypal.Googlepay !== "function"){ settleOnce(false); return; }
+    if (!window.google || !google.payments || !google.payments.api){ settleOnce(false); return; }
+    var googlepay;
+    try { googlepay = paypal.Googlepay(); } catch (e) { settleOnce(false); return; }
+    googlepay.config().then(function(cfg){
+      if (!cfg || !cfg.isEligible){ settleOnce(false); return; }
+      var client = new google.payments.api.PaymentsClient({
+        environment: "PRODUCTION",
+        paymentDataCallbacks: {
+          onPaymentAuthorized: function(paymentData){
+            return onGooglePayAuthorized(product, googlepay, paymentData);
+          }
+        }
+      });
+      var readyRequest = {
+        apiVersion: cfg.apiVersion || 2,
+        apiVersionMinor: cfg.apiVersionMinor || 0,
+        allowedPaymentMethods: cfg.allowedPaymentMethods
+      };
+      client.isReadyToPay(readyRequest).then(function(res){
+        if (!res.result){ settleOnce(false); return; }
+        var btn = client.createButton({
+          buttonColor: "black",
+          buttonType: "buy",
+          buttonSizeMode: "fill",
+          onClick: function(){ onGooglePayClicked(product, client, cfg); }
+        });
+        btn.style.width = "100%";
+        btn.style.height = "48px";
+        slot.append(btn);
+        settleOnce(true);
+      }).catch(function(){ settleOnce(false); });
+    }).catch(function(){ settleOnce(false); });
+  }
+  function onGooglePayClicked(product, client, cfg){
+    var offer = OFFERS[product];
+    var request = {
+      apiVersion: cfg.apiVersion || 2,
+      apiVersionMinor: cfg.apiVersionMinor || 0,
+      allowedPaymentMethods: cfg.allowedPaymentMethods,
+      merchantInfo: cfg.merchantInfo,
+      transactionInfo: {
+        countryCode: cfg.countryCode || "US",
+        currencyCode: "USD",
+        totalPriceStatus: "FINAL",
+        totalPrice: offer.amount
+      },
+      callbackIntents: ["PAYMENT_AUTHORIZATION"]
+    };
+    client.loadPaymentData(request).catch(function(err){
+      if (err && err.statusCode === "CANCELED"){
+        message(product, "Checkout canceled. You were not charged.");
+      } else {
+        message(product, "Google Pay could not start. Card and PayPal below work now.");
+      }
+    });
+  }
+  function onGooglePayAuthorized(product, googlepay, paymentData){
+    return new Promise(function(resolve){
+      var orderId = null;
+      createWalletOrder().then(function(id){
+        orderId = id;
+        return googlepay.confirmOrder({
+          orderId: id,
+          paymentMethodData: paymentData.paymentMethodData
+        });
+      }).then(function(confirmResult){
+        if (confirmResult && confirmResult.status === "PAYER_ACTION_REQUIRED"){
+          return googlepay.initiatePayerAction({ orderId: orderId });
+        }
+        if (confirmResult && confirmResult.status && confirmResult.status !== "APPROVED"){
+          throw new Error("confirmOrder " + confirmResult.status);
+        }
+      }).then(function(){
+        return captureWalletOrder(orderId);
+      }).then(function(details){
+        showConfirmation(product, details);
+        resolve({ transactionState: "SUCCESS" });
+      }).catch(function(){
+        resolve({
+          transactionState: "ERROR",
+          error: {
+            intent: "PAYMENT_AUTHORIZATION",
+            message: "Google Pay could not complete checkout. Check your wallet activity before retrying.",
+            reason: "PAYMENT_DATA_INVALID"
+          }
+        });
+      });
+    });
+  }
+
   /* Brennan's standing payment order (2026-12-13): Apple Pay first where the
      device is eligible, Google Pay second where eligible, then debit or
      credit card, and the PayPal branded buttons (PayPal, Pay Later) last.
-     One button instance per funding source, mounted into slots created in
-     exactly that DOM order; an ineligible wallet leaves an empty slot that
-     CSS collapses, so the remaining order always holds. Google Pay has no
-     Buttons funding source in the SDK: PayPal's Google Pay component needs
-     a server-side Orders API endpoint, which this static page does not
-     have, so its slot settles as ineligible and collapses like any other
-     ineligible wallet. */
+     Slots are created in exactly that DOM order; an ineligible or
+     unavailable wallet leaves an empty slot that CSS collapses, so the
+     remaining order always holds. */
   var FUNDING_ORDER = ["APPLEPAY", "GOOGLEPAY", "CARD", "PAYPAL", "PAYLATER"];
   function mountButtons(product){
     var offer = OFFERS[product];
@@ -559,6 +784,8 @@
       /* Every funding source is isolated: a failure in one settles that
          slot as ineligible and can never break the others. */
       try {
+        if (funding === "APPLEPAY"){ mountApplePay(product, slot, settleOnce); return; }
+        if (funding === "GOOGLEPAY"){ mountGooglePay(product, slot, settleOnce); return; }
         if (!paypal.FUNDING || !paypal.FUNDING[funding]){ settleOnce(false); return; }
         var instance = paypal.Buttons({
           fundingSource: paypal.FUNDING[funding],
@@ -614,15 +841,29 @@
       }
     });
   }
-  function loadSdk(){
+  function loadScript(src){
     return new Promise(function(resolve, reject){
       var script = document.createElement("script");
-      script.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(PP_CLIENT_ID) +
-        "&currency=USD&intent=capture&components=buttons,applepay,googlepay&disable-funding=venmo";
+      script.src = src;
+      script.async = true;
       script.onload = resolve;
-      script.onerror = function(){ reject(new Error("PayPal checkout could not load.")); };
+      script.onerror = function(){ reject(new Error("Script could not load: " + src)); };
       document.head.appendChild(script);
     });
+  }
+  function loadSdk(){
+    var paypalSdk = loadScript("https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(PP_CLIENT_ID) +
+      "&currency=USD&intent=capture&components=buttons,applepay,googlepay&disable-funding=venmo");
+    /* Apple's JS SDK defines the <apple-pay-button> element the Apple Pay
+       mount injects. A failure here only costs the Apple Pay slot; the
+       mount's own eligibility checks settle it empty. */
+    var appleSdk = loadScript("https://applepay.cdn-apple.com/jsapi/1.latest/apple-pay-sdk.js").catch(function(){});
+    /* Google's pay.js is needed only when the wallet bookings endpoint is
+       configured; without the endpoint the Google Pay slot stays empty. */
+    var googleSdk = WALLET_ORDERS_ENDPOINT
+      ? loadScript("https://pay.google.com/gp/p/js/pay.js").catch(function(){})
+      : Promise.resolve();
+    return Promise.all([paypalSdk, appleSdk, googleSdk]);
   }
   function checkoutUnavailable(){
     Object.keys(OFFERS).forEach(function(product){
