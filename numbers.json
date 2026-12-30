@@ -1,7 +1,7 @@
 {
  "receipts": 169673,
  "receipts_today": 146,
- "downloads": 498415,
+ "downloads": 498663,
  "claims": 56,
  "tools_total": 154,
  "tools_default": 12,
@@ -9,5 +9,5 @@
  "downloads_source": "https://zambo.dev/api/package-stats",
  "corpus_vectors": 144,
  "corpus_checks": 147,
- "updated_at": "2026-12-30T10:08:18Z"
+ "updated_at": "2026-12-30T10:43:14Z"
 }
