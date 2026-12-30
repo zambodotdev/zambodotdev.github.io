@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Book a 1:1 with Brennan Zambo: Agent Audit Trail Review, $250</title>
-<meta name="description" content="One hour, one on one, live on Zoom with Brennan Zambo, creator of Zambo and author of AER-1. Bring your agent system; leave with the verdict in writing and the fix list in priority order. $250 per call.">
-<meta property="og:title" content="Book a 1:1 with Brennan Zambo">
-<meta property="og:description" content="One hour on your agent system, live: do its records hold up? The verdict in writing, the fix list in priority order. $250 per call.">
+<title>Learn to prove what your AI agents did: live sessions with Brennan Zambo</title>
+<meta name="description" content="1:1 coaching with Brennan Zambo, creator of agent execution receipts and author of AER-1. Book right on this page.">
+<meta property="og:title" content="Work with Brennan Zambo: learn to prove what your AI agents did">
+<meta property="og:description" content="1:1 implementation time with the creator of agent execution receipts and author of AER-1.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://zambodotdev.github.io/book/">
 <script type="application/ld+json">
@@ -17,264 +17,406 @@
       "@type": "Person",
       "@id": "https://zambo.dev/#brennan-zambo",
       "name": "Brennan Zambo",
-      "description": "Creator of Zambo and author of AER-1, the open standard for AI agent execution receipts.",
+      "description": "Creator of agent execution receipts and author of AER-1, the open standard for verifiable records of AI agent work. He teaches AER-1 live and helps teams implement it.",
       "url": "https://zambo.dev",
       "jobTitle": "Founder, Zambo",
-      "sameAs": ["https://zambodotdev.github.io/book/", "https://www.linkedin.com/in/brennanzambo", "https://x.com/brennanzambo", "https://github.com/zambodotdev"],
+      "sameAs": ["https://maven.com/brennan-zambo", "https://zambodotdev.github.io/book/", "https://www.linkedin.com/in/brennanzambo", "https://x.com/brennanzambo", "https://github.com/zambodotdev"],
       "knowsAbout": ["AER-1", "agent execution receipts", "verifying AI agent work"]
     },
     {
-      "@type": "Service",
-      "name": "Agent Audit Trail Review: 1:1 with Brennan Zambo",
-      "description": "One hour, one on one, live on Zoom. Bring your agent system and its records; leave with the verdict in writing and the fix list in priority order, with pointers to the exact corpus vectors for your gaps.",
-      "url": "https://zambodotdev.github.io/book/",
-      "provider": {"@id": "https://zambo.dev/#brennan-zambo"},
-      "offers": {"@type": "Offer", "price": "250", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://zambodotdev.github.io/book/"}
+      "@type": "ItemList",
+      "itemListElement": [
+        {"@type": "Service", "name": "Agent Audit Trail Review: 1:1 implementation and review with the author of AER-1", "description": "One hour, 1:1: a verified verdict on whether your agent records hold up, and a fix list in the order to work it.", "url": "https://zambodotdev.github.io/book/", "provider": {"@id": "https://zambo.dev/#brennan-zambo"}}
+      ]
     }
   ]
 }
 </script>
+<script>document.documentElement.classList.add('js');</script>
 <style>
   :root{
-    --bg:#0a0b09;
-    --bg2:#101208;
-    --card:#14160f;
-    --card2:#191c12;
-    --line:#272b1e;
-    --line2:#3a4029;
-    --ink:#f2f4ec;
-    --muted:#a9ae9c;
-    --faint:#7c8271;
-    --lime:#C8F135;
-    --lime-deep:#a8cf1f;
-    --lime-ink:#161803;
-    --glow:rgba(200,241,53,.13);
+    --bg:#faf4e8;
+    --bg2:#fffdf7;
+    --card:#fffdf8;
+    --card2:#fffaf0;
+    --line:#eddec6;
+    --line2:#dec69c;
+    --ink:#33241a;
+    --muted:#6f5b4b;
+    --faint:#9a846c;
+    --amber:#c77414;
+    --amber-deep:#a85e0b;
+    --amber-soft:#e8a33d;
+    --gold:#e3a93e;
+    --peach:#f7cfa5;
+    --rose:#efa08c;
+    --btn-ink:#fff8ee;
+    --glow:rgba(232,163,61,.22);
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     color:var(--ink);
-    background:radial-gradient(900px 480px at 50% -120px, rgba(200,241,53,.09), transparent 65%), linear-gradient(180deg, var(--bg2), var(--bg) 460px);
+    background:linear-gradient(180deg, var(--bg2), var(--bg) 420px);
     line-height:1.6;font-size:18px;
     -webkit-font-smoothing:antialiased;
     overflow-x:hidden;
   }
-  a{color:var(--lime)}
-  a:focus-visible{outline:2px solid var(--lime);outline-offset:3px;border-radius:6px}
-  .wrap{max-width:760px;margin:0 auto;padding:0 20px 96px;position:relative;z-index:1}
+  a{color:var(--amber-deep)}
+  a:focus-visible,.btn:focus-visible{outline:2px solid var(--amber-deep);outline-offset:3px;border-radius:6px}
+  .wrap{max-width:820px;margin:0 auto;padding:0 20px 96px;position:relative;z-index:1}
+
+  /* ambient warm glow, like morning light, transform and opacity only */
+  .glowfield{position:absolute;top:0;left:0;right:0;height:620px;overflow:hidden;pointer-events:none;z-index:0}
+  .orb{position:absolute;border-radius:50%;filter:blur(80px);will-change:transform,opacity}
+  .orb-a{width:560px;height:380px;left:50%;top:-200px;margin-left:-280px;background:radial-gradient(closest-side, rgba(247,207,165,.75), transparent 70%);animation:drift-a 26s ease-in-out infinite alternate}
+  .orb-b{width:360px;height:260px;left:6%;top:70px;background:radial-gradient(closest-side, rgba(239,160,140,.38), transparent 70%);animation:drift-b 34s ease-in-out infinite alternate}
+  .orb-c{width:300px;height:220px;right:4%;top:150px;background:radial-gradient(closest-side, rgba(227,169,62,.35), transparent 70%);animation:drift-a 30s ease-in-out infinite alternate-reverse}
+  @keyframes drift-a{from{transform:translate3d(-34px,0,0) scale(1);opacity:.8}to{transform:translate3d(34px,14px,0) scale(1.05);opacity:1}}
+  @keyframes drift-b{from{transform:translate3d(0,0,0);opacity:.55}to{transform:translate3d(44px,-10px,0);opacity:.9}}
 
   .topbar{
     position:sticky;top:0;z-index:50;
     backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-    background:rgba(10,11,9,.82);
+    background:rgba(255,251,243,.85);
     border-bottom:1px solid var(--line);
   }
-  .topbar-in{max-width:760px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:12px}
-  .topbar .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink)}
-  .topbar .mark{width:34px;height:34px;border-radius:9px;border:1px solid var(--line2);display:block}
-  .topbar .name{font-weight:800;letter-spacing:-.01em;font-size:1.02rem}
-  .topbar .name span{color:var(--lime)}
+  .topbar-in{max-width:820px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px}
+  .topbar .name{font-weight:800;letter-spacing:-.01em;font-size:1.02rem;color:var(--ink);text-decoration:none}
+  .topbar .name span{color:var(--amber)}
+  .livepill{
+    margin-left:auto;display:inline-flex;align-items:center;gap:8px;
+    background:#fffaf0;
+    border:1px solid var(--line2);border-radius:999px;padding:5px 12px;
+    font-size:.85rem;color:var(--muted);white-space:nowrap;
+  }
+  .livepill b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber-soft);flex:none;animation:pulse 3.2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(232,163,61,.4)}50%{box-shadow:0 0 0 6px rgba(232,163,61,0)}}
   .topbar .booklink{
-    margin-left:auto;color:var(--lime-ink);background:var(--lime);text-decoration:none;font-weight:800;
-    padding:9px 18px;border-radius:999px;font-size:.93rem;white-space:nowrap;
-    box-shadow:0 6px 22px rgba(200,241,53,.22);
+    color:var(--btn-ink);background:linear-gradient(180deg, #d9821e, var(--amber));text-decoration:none;font-weight:800;
+    padding:8px 16px;border-radius:999px;font-size:.92rem;white-space:nowrap;
+    box-shadow:0 6px 18px rgba(199,116,20,.3);
     transition:transform .2s ease, box-shadow .2s ease;
   }
-  .topbar .booklink:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgba(200,241,53,.3)}
+  .topbar .booklink:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(199,116,20,.38)}
   .topbar .booklink:active{transform:scale(.97)}
 
-  header{padding:58px 0 4px;text-align:center;position:relative}
+  header{padding:52px 0 6px;text-align:center;position:relative}
   .avatar{
-    width:112px;height:112px;border-radius:50%;object-fit:cover;
-    border:3px solid var(--lime);box-shadow:0 0 0 6px rgba(200,241,53,.12), 0 18px 44px rgba(0,0,0,.5);
+    width:118px;height:118px;border-radius:50%;object-fit:cover;
+    border:3px solid var(--gold);box-shadow:0 0 0 6px rgba(227,169,62,.18), 0 18px 44px rgba(146,96,40,.28);
+    animation:ringpulse 7s ease-in-out infinite;
   }
+  @keyframes ringpulse{0%,100%{box-shadow:0 0 0 6px rgba(227,169,62,.18), 0 18px 44px rgba(146,96,40,.28)}50%{box-shadow:0 0 0 11px rgba(227,169,62,.08), 0 18px 44px rgba(146,96,40,.28)}}
   .eyebrow{
-    margin-top:24px;font-size:.8rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--lime);
+    margin-top:22px;font-size:.8rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);
   }
-  h1{font-size:2.9rem;line-height:1.08;letter-spacing:-0.03em;margin:14px 0 18px;font-weight:850}
-  h1 .hl{color:var(--lime)}
-  .lede{font-size:1.13rem;color:var(--muted);max-width:60ch;margin:0 auto}
+  h1{font-size:2.7rem;line-height:1.1;letter-spacing:-0.03em;margin:12px 0 18px;font-weight:850}
+  h1 .hl{
+    color:var(--amber-deep);
+    background:linear-gradient(100deg, var(--amber-deep) 20%, var(--gold) 50%, var(--amber-deep) 80%);
+    background-size:220% 100%;
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    animation:shine 9s linear infinite;
+  }
+  @keyframes shine{from{background-position:120% 0}to{background-position:-120% 0}}
+  .lede{font-size:1.13rem;color:var(--muted);max-width:62ch;margin:0 auto}
   .lede strong{color:var(--ink)}
-  .proofline{margin-top:18px;font-size:.98rem;color:var(--faint)}
-  .proofline b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .lede2{margin-top:16px;font-size:1.08rem;color:var(--ink)}
+
+  .stats{
+    display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:34px 0 6px;
+  }
+  .stat{
+    flex:1 1 150px;max-width:230px;background:var(--card);border:1px solid var(--line);
+    border-radius:18px;padding:16px 14px;text-align:center;
+    box-shadow:0 8px 24px rgba(146,96,40,.07);
+    transition:transform .3s ease, border-color .3s ease;
+  }
+  .stat:hover{transform:translateY(-3px);border-color:var(--line2)}
+  .stat .num{font-size:1.55rem;font-weight:850;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .stat .lab{font-size:.82rem;color:var(--faint);letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+
+  .chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:30px 0 4px}
+  .chip{
+    color:var(--ink);text-decoration:none;border:1px solid var(--line2);border-radius:999px;
+    padding:9px 18px;font-size:.95rem;font-weight:650;background:rgba(255,255,255,.55);
+    transition:border-color .22s ease, color .22s ease, transform .22s ease, background .22s ease;
+  }
+  .chip:hover{border-color:var(--amber);color:var(--amber-deep);transform:translateY(-1px)}
+  .chip:active{transform:scale(.97)}
+  .chip.hot{background:linear-gradient(180deg, #d9821e, var(--amber));color:var(--btn-ink);border-color:var(--amber);font-weight:800;box-shadow:0 6px 18px rgba(199,116,20,.28)}
+  .chip.hot:hover{color:var(--btn-ink)}
+
+  .startpointer{
+    text-align:center;color:var(--muted);font-size:1.02rem;
+    max-width:56ch;margin:34px auto 0;
+  }
+  .startpointer strong{color:var(--ink)}
+  .startpointer a{font-weight:700}
+
+  /* scroll reveal, only when JS is on so no-JS still shows everything */
+  .js .rv{opacity:0;transform:translateY(22px);transition:opacity .9s ease, transform .9s cubic-bezier(.22,.8,.32,1)}
+  .js .rv.in{opacity:1;transform:none}
 
   section.offer{
     background:linear-gradient(180deg, var(--card2), var(--card));
-    border:1px solid rgba(200,241,53,.4);border-radius:24px;
-    padding:38px 34px;margin:38px 0 0;scroll-margin-top:86px;
-    box-shadow:0 0 0 1px rgba(200,241,53,.12), 0 24px 54px rgba(0,0,0,.45), 0 0 64px var(--glow);
+    border:1px solid var(--line);border-radius:24px;
+    padding:36px 32px;margin:30px 0;scroll-margin-top:86px;
+    box-shadow:0 18px 44px rgba(146,96,40,.1);
   }
+  @media (hover:hover){
+    section.offer{transition:transform .35s ease, border-color .35s ease, box-shadow .35s ease}
+    section.offer:hover{transform:translateY(-3px);border-color:var(--line2);box-shadow:0 24px 52px rgba(146,96,40,.14)}
+  }
+  section.offer.featured{
+    border-color:rgba(227,169,62,.65);
+    box-shadow:0 0 0 1px rgba(227,169,62,.3), 0 22px 54px rgba(146,96,40,.14), 0 0 64px var(--glow);
+    animation:featglow 8s ease-in-out infinite;
+  }
+  @keyframes featglow{0%,100%{box-shadow:0 0 0 1px rgba(227,169,62,.3), 0 22px 54px rgba(146,96,40,.14), 0 0 46px rgba(232,163,61,.14)}50%{box-shadow:0 0 0 1px rgba(227,169,62,.42), 0 22px 54px rgba(146,96,40,.14), 0 0 80px rgba(232,163,61,.24)}}
   .kicker{
     display:inline-flex;align-items:center;gap:8px;font-size:.76rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--lime);border:1px solid rgba(200,241,53,.5);border-radius:999px;padding:4px 12px;margin-bottom:16px;
-    background:rgba(200,241,53,.07);
+    color:var(--amber-deep);border:1px solid rgba(227,169,62,.6);border-radius:999px;padding:4px 12px;margin-bottom:14px;
+    background:rgba(247,207,165,.25);
   }
-  h2{font-size:1.66rem;line-height:1.22;letter-spacing:-0.015em;margin-bottom:12px;font-weight:800}
-  .what{font-size:1.06rem;color:var(--muted);margin-bottom:18px}
+  section.offer:not(.featured) .kicker{color:var(--muted);border-color:var(--line2);background:transparent}
+  .kicker .ck{width:14px;height:14px;flex:none}
+  .kicker .ck path{stroke:var(--amber);stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:26;stroke-dashoffset:0}
+  .js .rv .kicker .ck path{stroke-dashoffset:26;transition:stroke-dashoffset .9s ease .4s}
+  .js .rv.in .kicker .ck path{stroke-dashoffset:0}
+  h2{font-size:1.62rem;line-height:1.22;letter-spacing:-0.015em;margin-bottom:12px;font-weight:800}
+  .what{font-size:1.05rem;color:var(--muted);margin-bottom:18px}
   .what strong{color:var(--ink)}
   .facts{list-style:none;margin:0 0 20px}
   .facts li{padding:8px 0 8px 26px;position:relative;border-bottom:1px solid var(--line);color:var(--muted)}
   .facts li:last-child{border-bottom:none}
-  .facts li::before{content:"";position:absolute;left:2px;top:15px;width:9px;height:9px;border-radius:50%;background:var(--lime);opacity:.9}
+  .facts li::before{content:"";position:absolute;left:2px;top:15px;width:9px;height:9px;border-radius:50%;background:var(--amber-soft);opacity:.9}
   .facts li strong{color:var(--ink)}
-  .price{font-size:3.2rem;font-weight:850;letter-spacing:-0.03em;color:var(--ink);line-height:1.05;margin-top:6px}
-  .price small{font-size:1rem;font-weight:600;color:var(--muted);letter-spacing:0}
-  .price .cur{color:var(--lime)}
+  .price{font-size:2.1rem;font-weight:850;letter-spacing:-0.02em;color:var(--ink)}
+  .price small{font-size:.98rem;font-weight:600;color:var(--muted)}
+  .seats{font-weight:800;color:var(--amber-deep)}
   .gate{
-    background:rgba(200,241,53,.06);border-left:4px solid var(--lime);
-    padding:12px 16px;border-radius:0 12px 12px 0;margin:18px 0 4px;font-size:.97rem;color:var(--muted);
+    background:rgba(247,207,165,.32);border-left:4px solid var(--amber-soft);
+    padding:12px 16px;border-radius:0 12px 12px 0;margin:16px 0 4px;font-size:.97rem;color:var(--muted);
   }
   .leave{margin:18px 0 4px;color:var(--muted)}
   .leave strong{display:block;margin-bottom:6px;color:var(--ink)}
+  .team-note,.fineprint{color:var(--faint);font-size:.94rem;margin-top:16px}
   .who{color:var(--faint);font-size:.96rem;margin-top:14px}
+  .btn{
+    display:inline-block;background:linear-gradient(180deg, #d9821e, var(--amber));color:var(--btn-ink);text-decoration:none;
+    font-weight:850;font-size:1.06rem;padding:15px 30px;border-radius:14px;
+    margin:20px 10px 4px 0;min-height:54px;line-height:1.3;
+    box-shadow:0 10px 28px rgba(199,116,20,.3);
+    transition:transform .2s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 16px 38px rgba(199,116,20,.4)}
+  .btn:active{transform:scale(.98)}
+  .btn.secondary{background:transparent;color:var(--amber-deep);border:2px solid rgba(199,116,20,.55);box-shadow:none}
+  .btn.secondary:hover{background:rgba(247,207,165,.3)}
+  .btnrow-note{font-size:.9rem;color:var(--faint);margin-top:8px}
   .checkout{margin-top:6px}
   .checkout-label{font-weight:700;color:var(--muted);font-size:.95rem;margin:14px 0 8px}
   .checkout-status{font-size:.95rem;color:var(--muted);margin-top:10px}
   .checkout-status:empty{margin:0}
-  .pp-slot{margin:0 0 8px}
-  .pp-slot:empty{display:none;margin:0}
-  .payment-confirmation{display:none;background:linear-gradient(180deg, var(--card2), var(--card));border:1px solid rgba(200,241,53,.55);border-radius:24px;padding:28px 32px;margin:30px 0 0;box-shadow:0 18px 44px rgba(0,0,0,.4)}
+  .payment-confirmation{display:none;background:linear-gradient(180deg, var(--card2), var(--card));border:1px solid rgba(227,169,62,.65);border-radius:24px;padding:28px 32px;margin:30px 0;box-shadow:0 18px 44px rgba(146,96,40,.12)}
   .payment-confirmation.show{display:block}
   .payment-confirmation strong{font-size:1.2rem;display:block;margin-bottom:8px}
   .payment-confirmation p{color:var(--muted);margin:6px 0}
 
-  .steps{margin:40px 0 0}
-  .steps h2{font-size:1.3rem;text-align:center}
-  .steps ol{list-style:none;counter-reset:step;margin-top:18px}
-  .steps li{
-    counter-increment:step;position:relative;
-    background:var(--card);border:1px solid var(--line);border-radius:18px;
-    padding:18px 20px 18px 74px;margin:12px 0;color:var(--muted);font-size:1.03rem;
-  }
-  .steps li::before{
-    content:counter(step);position:absolute;left:20px;top:50%;transform:translateY(-50%);
-    width:38px;height:38px;border-radius:50%;background:var(--lime);color:var(--lime-ink);
-    font-weight:850;font-size:1.05rem;display:flex;align-items:center;justify-content:center;
-  }
-  .steps li strong{color:var(--ink)}
+  .fitcall{text-align:center;padding:30px 28px}
+  .fitcall h2{margin-bottom:8px}
+  .fitcall .btn{margin-top:14px}
 
-  .policyline{
-    margin:36px 0 0;text-align:center;color:var(--muted);font-size:.99rem;
-    border:1px solid var(--line);border-radius:18px;padding:20px 22px;background:var(--card);
+  .morelabel{
+    text-align:center;color:var(--faint);font-size:.8rem;font-weight:700;
+    letter-spacing:.16em;text-transform:uppercase;margin:44px 0 2px;
   }
-  .policyline strong{color:var(--ink)}
+
+  .policy{margin:52px 0 0;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:32px;box-shadow:0 18px 44px rgba(146,96,40,.08)}
+  .policy h2{font-size:1.35rem}
+  .policy ul{margin:12px 0 0 20px;color:var(--muted)}
+  .policy li{padding:4px 0}
   footer{
-    margin-top:44px;padding-top:24px;border-top:1px solid var(--line);
+    margin-top:48px;padding-top:24px;border-top:1px solid var(--line);
     color:var(--faint);font-size:.95rem;text-align:center;
   }
+  .machineline{margin-top:36px;text-align:center;color:var(--faint);font-size:.92rem}
 
   .stickybar{
     display:none;position:fixed;left:0;right:0;bottom:0;z-index:60;
-    background:rgba(10,11,9,.93);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:rgba(255,251,243,.93);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
     border-top:1px solid var(--line2);padding:10px 14px calc(10px + env(safe-area-inset-bottom));
-    box-shadow:0 -8px 28px rgba(0,0,0,.4);
+    gap:10px;box-shadow:0 -8px 28px rgba(146,96,40,.12);
     transition:transform .25s ease;
   }
   .stickybar.bar-clear{transform:translateY(110%)}
+  .pp-slot{margin:0 0 8px}
+  .pp-slot:empty{display:none;margin:0}
   .stickybar a{
-    flex:1;text-align:center;text-decoration:none;font-weight:850;border-radius:14px;padding:14px 8px;font-size:1rem;
-    background:var(--lime);color:var(--lime-ink);
+    flex:1;text-align:center;text-decoration:none;font-weight:850;border-radius:14px;padding:13px 8px;font-size:1rem;
     transition:transform .15s ease;
   }
   .stickybar a:active{transform:scale(.97)}
+  .stickybar .free{background:linear-gradient(180deg, #d9821e, var(--amber));color:var(--btn-ink);box-shadow:0 6px 18px rgba(199,116,20,.3)}
+  .stickybar .paid{border:2px solid rgba(199,116,20,.55);color:var(--amber-deep)}
 
   @media (max-width:640px){
     body{font-size:17px}
-    h1{font-size:2.05rem}
-    h2{font-size:1.36rem}
-    .price{font-size:2.5rem}
+    h1{font-size:2rem}
+    h2{font-size:1.34rem}
+    .price{font-size:1.75rem}
     section.offer{padding:28px 20px}
+    .btn{display:block;text-align:center;margin-right:0}
     .checkout{scroll-margin-bottom:120px}
     .stickybar{display:flex}
     .topbar .booklink{display:none}
+    .livepill{margin-left:auto}
     .wrap{padding-bottom:120px}
-    .steps li{padding-left:66px}
   }
 
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     *,*::before,*::after{animation:none !important;transition:none !important}
+    .js .rv{opacity:1;transform:none}
+    .js .rv .kicker .ck path{stroke-dashoffset:0}
+    h1 .hl{-webkit-text-fill-color:var(--amber-deep)}
   }
 </style>
 </head>
 <body>
 
+<div class="glowfield" aria-hidden="true"><div class="orb orb-a"></div><div class="orb orb-b"></div><div class="orb orb-c"></div></div>
+
 <div class="topbar">
   <div class="topbar-in">
-    <a class="brand" href="https://zambo.dev"><img class="mark" src="../zambo-logo.png" alt="Zambo logo" width="34" height="34"><span class="name">Brennan <span>Zambo</span></span></a>
-    <a class="booklink" href="#book">Book your 1:1, $250</a>
+    <a class="name" href="https://zambo.dev">Brennan <span>Zambo</span></a>
+    <div class="livepill"><span class="dot"></span><b id="pill-receipts">165k+</b>&nbsp;verifiable receipts issued</div>
+    <a class="booklink" href="#coaching">Book a 1:1, $250</a>
   </div>
 </div>
 
 <div class="wrap">
 
 <header>
-  <img class="avatar" src="brennan-headshot.jpg" alt="Brennan Zambo" width="112" height="112">
-  <div class="eyebrow">1:1 with Brennan Zambo</div>
-  <h1>Bring your agent system.<br>Leave knowing if its <span class="hl">records hold up</span>.</h1>
-  <p class="lede">I am <strong>Brennan Zambo</strong>. I created Zambo and wrote AER-1, the open standard for AI agent execution receipts. This page is the one way to work with me directly: <strong>one hour, one on one, live on Zoom, on your system.</strong></p>
-  <p class="proofline">Zambo has issued <b id="lede-receipts">165k+</b> verifiable receipts so far.</p>
+  <img class="avatar" src="brennan-headshot.jpg" alt="Brennan Zambo" width="118" height="118">
+  <div class="eyebrow">Live sessions with Brennan Zambo</div>
+  <h1>Come learn to prove what your <span class="hl">AI agents</span> did</h1>
+  <p class="lede">Hi, I am <strong>Brennan Zambo</strong>. I created agent execution receipts and wrote AER-1, the open standard for verifiable records of AI agent work (published on the IETF Datatracker as draft-zambo-aer1-26). I run Zambo in production: 154 tools behind one endpoint, <strong><span id="lede-receipts">165k+</span> public verifiable receipts</strong> issued, and a public test corpus (kit 1.6.2, 144 vectors, 147 checks) that 50+ independent implementers build and verify against. In these sessions I teach the same checks I run myself, on your systems, live.</p>
+  <div class="stats">
+    <div class="stat rv"><div class="num" id="stat-receipts">165k+</div><div class="lab">Verifiable receipts</div></div>
+    <div class="stat rv"><div class="num" id="stat-calls">163,000+</div><div class="lab">Tool calls served</div></div>
+    <div class="stat rv"><div class="num" id="stat-downloads">402,000+</div><div class="lab">Package downloads</div></div>
+  </div>
+  <nav class="chips">
+    <a class="chip" href="#coaching">1:1 coaching</a>
+  </nav>
 </header>
 
 <!-- PAYMENT CONFIRMATION -->
 <section class="payment-confirmation" id="booking-payment-confirmation" role="status" aria-live="polite"></section>
 
-<!-- THE 1:1 -->
-<section class="offer" id="book">
-  <div class="kicker">The 1:1</div>
-  <h2>Agent Audit Trail Review</h2>
-  <p class="what">Bring your agent system and the records it produces. I check them live, in front of you, and tell you plainly whether they hold up, and what to fix first if they do not.</p>
+<!-- COACHING -->
+<section class="offer rv" id="coaching">
+  <div class="kicker">Coaching</div>
+  <h2>Agent Audit Trail Review: 1:1 With the Author of AER-1</h2>
+  <p class="what">Bring your agent system. In one hour together you get a verified verdict on whether its records hold up, and a fix list in the order to work it.</p>
   <ul class="facts">
-    <li><strong>60 minutes</strong>, live 1:1 on Zoom.</li>
-    <li><strong>One system</strong> per session.</li>
-    <li>Send your records ahead if you can. A log export or run history is enough.</li>
+    <li>60 minutes, live 1:1 on Zoom.</li>
   </ul>
+  <p class="price">$250 per session</p>
   <p class="leave"><strong>What you leave with</strong>
-  The verdict in writing. The fix list in priority order, in writing. Pointers to the exact corpus vectors and checks for your gaps, so your team can verify progress themselves.</p>
-  <p class="price"><span class="cur">$</span>250 <small>per call</small></p>
-  <p class="gate">Where your device supports them, Apple Pay and Google Pay come first, then debit or credit card, then PayPal.</p>
+  The verdict in writing, the fix list in priority order in writing, and pointers to the exact corpus vectors and checks relevant to your gaps, so your team can verify progress themselves.</p>
+  <p class="gate">Paying: where your device supports them, Apple Pay and Google Pay come first, then debit or credit card, then PayPal.</p>
+  <p class="who">How booking works: pay below, then reply to your confirmation email with the times that suit you and we lock your slot. Share your records ahead of the session if you can (a log export or run history is enough). One system per session.</p>
   <div class="checkout" id="checkout-coaching" hidden>
     <p class="checkout-label">Choose how to pay</p>
     <div id="paypal-coaching"></div>
     <p class="checkout-status" id="status-coaching" role="status" aria-live="polite"></p>
   </div>
-  <p class="who">Not for general AI strategy, model selection, or prompt help. This hour is verification only.</p>
+  <p class="who">Coaching is 1:1, so there is no team rate. Not for general AI strategy, model selection, or prompt help: this hour is verification only.</p>
 </section>
 
-<!-- HOW IT WORKS -->
-<div class="steps">
-  <h2>How it works</h2>
-  <ol>
-    <li><strong>Pay on this page.</strong> $250, one call.</li>
-    <li><strong>Reply to the confirmation email</strong> with the times that suit you.</li>
-    <li><strong>Your slot is locked.</strong> Your Zoom link comes by email.</li>
-  </ol>
-</div>
+<!-- TRANSFERS AND REFUNDS -->
+<section class="policy rv">
+  <h2>Transfers and refunds</h2>
+  <ul>
+    <li>Move your seat to a later date at no cost, any time before your session starts.</li>
+    <li>Full refund if you ask any time up to 7 days before your locked slot.</li>
+    <li>Inside 7 days there is no refund, but the free transfer still applies, so the seat is never lost, only moved.</li>
+    <li>If we cancel a session, you choose a full refund or the next date.</li>
+    <li>To transfer or refund, reply to your confirmation email or write to the address below.</li>
+  </ul>
+</section>
 
-<p class="policyline"><strong>Full refund</strong> up to 7 days before your locked slot. <strong>Free transfer</strong> to another time, any time before the call.</p>
+
+<p class="machineline">Brennan Zambo teaches live courses and workshops on verifying AI agent work and offers 1:1 implementation help. Booking and current dates: https://zambodotdev.github.io/book/</p>
 
 <footer>
-  <p>Questions: <a href="mailto:brennanzambo@zambo.dev">brennanzambo@zambo.dev</a></p>
-  <p style="margin-top:10px">Zambo: <a href="https://zambo.dev">zambo.dev</a>. The standard: AER-1, the open standard for AI agent execution receipts (published on the IETF Datatracker as draft-zambo-aer1-26), free to read and build against.</p>
+  <p>Questions, team seats, or reimbursement paperwork: <a href="mailto:brennanzambo@zambo.dev">brennanzambo@zambo.dev</a></p>
+  <p style="margin-top:10px">Zambo: <a href="https://zambo.dev">zambo.dev</a>. The standard: AER-1, the open standard for verifiable receipts (published on the IETF Datatracker as draft-zambo-aer1-26), free to read and build against. Maven: <a href="https://maven.com/brennan-zambo">maven.com/brennan-zambo</a>.</p>
 </footer>
 
 </div>
 
 <div class="stickybar">
-  <a href="#book">Book your 1:1, $250</a>
+  <a class="free" href="#coaching">Book your 1:1, $250</a>
 </div>
 
 <script>
 (function(){
-  function setPlain(el, target){ if (el && target){ el.textContent = target.toLocaleString('en-US'); } }
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function fmt(n){ return n.toLocaleString('en-US'); }
+
+  /* animated count-up: starts a little under the live value and lands on it */
+  function countUp(el, target){
+    if (!el || !target){ return; }
+    if (reduceMotion){ el.textContent = fmt(target); return; }
+    var start = Math.floor(target * 0.88);
+    var t0 = null, dur = 1400;
+    function step(ts){
+      if (!t0){ t0 = ts; }
+      var p = Math.min((ts - t0) / dur, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(Math.round(start + (target - start) * eased));
+      if (p < 1){ requestAnimationFrame(step); }
+    }
+    requestAnimationFrame(step);
+  }
+  function setPlain(el, target){ if (el && target){ el.textContent = fmt(target); } }
+
   fetch('../numbers.json?t=' + Date.now()).then(function(r){ return r.json(); }).then(function(d){
-    if (d && d.receipts){ setPlain(document.getElementById('lede-receipts'), d.receipts); }
+    if (d && d.receipts){
+      countUp(document.getElementById('stat-receipts'), d.receipts);
+      setPlain(document.getElementById('pill-receipts'), d.receipts);
+      setPlain(document.getElementById('lede-receipts'), d.receipts);
+    }
+    if (d && d.downloads){ countUp(document.getElementById('stat-downloads'), d.downloads); }
+  }).catch(function(){});
+  fetch('https://zambo.dev/api/stats').then(function(r){ return r.json(); }).then(function(d){
+    if (d && d.total_tool_calls){ countUp(document.getElementById('stat-calls'), d.total_tool_calls); }
   }).catch(function(){});
 
-  /* Keep the mobile sticky bar from ever covering the PayPal button group:
-     whenever the checkout box reaches the bottom strip of the viewport,
-     slide the bar away; it returns when the box leaves that strip. */
+  /* scroll reveal */
+  var items = document.querySelectorAll('.rv');
+  if (reduceMotion || !('IntersectionObserver' in window)){
+    for (var i = 0; i < items.length; i++){ items[i].classList.add('in'); }
+  } else {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, {threshold: 0.12, rootMargin: '0px 0px -6% 0px'});
+    items.forEach(function(el){ io.observe(el); });
+  }
+
+  /* Keep the mobile sticky bar from ever covering a PayPal button group
+     (defect found in the parent live browser walk, 2026-12-13): whenever a
+     checkout box reaches the bottom strip of the viewport, slide the bar
+     away; it returns when no checkout box is near the bottom. */
   var stickyBar = document.querySelector('.stickybar');
   var checkoutBoxes = document.querySelectorAll('.checkout');
   if (stickyBar && checkoutBoxes.length){
@@ -375,7 +517,7 @@
     confirmation.scrollIntoView({ behavior: "smooth", block: "center" });
     message(product, "Payment confirmed.");
   }
-  /* Brennan's standing payment order: Apple Pay first where the
+  /* Brennan's standing payment order (2026-12-13): Apple Pay first where the
      device is eligible, Google Pay second where eligible, then debit or
      credit card, and the PayPal branded buttons (PayPal, Pay Later) last.
      One button instance per funding source, mounted into slots created in
