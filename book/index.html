@@ -753,6 +753,119 @@
      unavailable wallet leaves an empty slot that CSS collapses, so the
      remaining order always holds. */
   var FUNDING_ORDER = ["APPLEPAY", "GOOGLEPAY", "CARD", "PAYPAL", "PAYLATER"];
+
+  /* Shared Smart Buttons callbacks: every Buttons instance on this page
+     (card, PayPal, Pay Later, and the Apple Pay funding-source instance
+     below) is built from this one factory, so createOrder and onApprove
+     are literally the same client-side code path for all of them: order
+     creation and capture run through the JS SDK with the public client
+     id only. No secret, no server endpoint. */
+  function buttonsCallbacks(product){
+    var offer = OFFERS[product];
+    return {
+      createOrder: function(data, actions){
+        return actions.order.create({
+          purchase_units: [{
+            description: offer.name,
+            custom_id: product,
+            amount: { currency_code: "USD", value: offer.amount }
+          }]
+        });
+      },
+      onApprove: function(data, actions){
+        message(product, "Confirming your payment with PayPal...");
+        return actions.order.capture().then(function(details){
+          showConfirmation(product, details);
+        }).catch(function(){
+          message(product, "PayPal could not confirm checkout. Check PayPal activity before retrying.");
+        });
+      },
+      onCancel: function(){
+        message(product, "Checkout canceled. You were not charged.");
+      },
+      onError: function(){
+        message(product, "PayPal could not complete checkout. Check PayPal activity before retrying.");
+      }
+    };
+  }
+
+  /* Apple Pay, ARM 2 primary route: a Smart Buttons instance pinned to
+     the Apple Pay funding source (paypal.Buttons with
+     fundingSource: paypal.FUNDING.APPLEPAY), using the SAME shared
+     client-side createOrder/onApprove callbacks as the card button.
+     Automatic fallback: if this instance is ineligible, fails to
+     render, or errors, the slot is cleared and the pre-existing
+     dedicated paypal.Applepay() component mount (mountApplePay above)
+     takes over the same slot. When the funding-source instance renders,
+     the dedicated component stays only as that fallback. */
+  function mountApplePayPrimary(product, slot, settleOnce){
+    var fellBack = false;
+    function fallback(){
+      if (fellBack) return;
+      fellBack = true;
+      window.__applepayRoute = "dedicated-fallback";
+      try { slot.innerHTML = ""; } catch (e) {}
+      mountApplePay(product, slot, settleOnce);
+    }
+    if (!window.paypal || !paypal.Buttons || !paypal.FUNDING || !paypal.FUNDING.APPLEPAY){
+      fallback(); return;
+    }
+    var instance;
+    try {
+      var cfg = buttonsCallbacks(product);
+      cfg.fundingSource = paypal.FUNDING.APPLEPAY;
+      cfg.style = { layout: "vertical", shape: "rect", height: 48 };
+      var sharedOnError = cfg.onError;
+      cfg.onError = function(err){
+        window.__applepayFundingError = err ? String(err && err.message ? err.message : err) : "unknown";
+        if (!fellBack){ fallback(); }
+      };
+      instance = paypal.Buttons(cfg);
+    } catch (e) {
+      window.__applepayFundingError = String(e && e.message ? e.message : e);
+      fallback(); return;
+    }
+    function attempt(){
+      try {
+        var rendered = instance.render(slot);
+        if (rendered && typeof rendered.then === "function"){
+          rendered.then(function(){
+            window.__applepayRoute = "funding-source";
+            settleOnce(true);
+          }).catch(function(err){
+            window.__applepayFundingError = err ? String(err && err.message ? err.message : err) : "render rejected";
+            fallback();
+          });
+        } else {
+          window.__applepayRoute = "funding-source";
+          settleOnce(true);
+        }
+      } catch (e) {
+        window.__applepayFundingError = String(e && e.message ? e.message : e);
+        fallback();
+      }
+    }
+    try {
+      if (instance && typeof instance.isEligible === "function"){
+        var eligibility = instance.isEligible();
+        if (eligibility && typeof eligibility.then === "function"){
+          eligibility.then(function(eligible){
+            if (eligible) attempt(); else fallback();
+          }, function(){ fallback(); });
+        } else if (eligibility) {
+          attempt();
+        } else {
+          fallback();
+        }
+      } else {
+        attempt();
+      }
+    } catch (e) {
+      window.__applepayFundingError = String(e && e.message ? e.message : e);
+      fallback();
+    }
+  }
+
   function mountButtons(product){
     var offer = OFFERS[product];
     var box = document.getElementById(offer.box);
@@ -784,36 +897,13 @@
       /* Every funding source is isolated: a failure in one settles that
          slot as ineligible and can never break the others. */
       try {
-        if (funding === "APPLEPAY"){ mountApplePay(product, slot, settleOnce); return; }
+        if (funding === "APPLEPAY"){ mountApplePayPrimary(product, slot, settleOnce); return; }
         if (funding === "GOOGLEPAY"){ mountGooglePay(product, slot, settleOnce); return; }
         if (!paypal.FUNDING || !paypal.FUNDING[funding]){ settleOnce(false); return; }
-        var instance = paypal.Buttons({
-          fundingSource: paypal.FUNDING[funding],
-          style: { layout: "vertical", shape: "rect", height: 48 },
-          createOrder: function(data, actions){
-            return actions.order.create({
-              purchase_units: [{
-                description: offer.name,
-                custom_id: product,
-                amount: { currency_code: "USD", value: offer.amount }
-              }]
-            });
-          },
-          onApprove: function(data, actions){
-            message(product, "Confirming your payment with PayPal...");
-            return actions.order.capture().then(function(details){
-              showConfirmation(product, details);
-            }).catch(function(){
-              message(product, "PayPal could not confirm checkout. Check PayPal activity before retrying.");
-            });
-          },
-          onCancel: function(){
-            message(product, "Checkout canceled. You were not charged.");
-          },
-          onError: function(){
-            message(product, "PayPal could not complete checkout. Check PayPal activity before retrying.");
-          }
-        });
+        var genericCfg = buttonsCallbacks(product);
+        genericCfg.fundingSource = paypal.FUNDING[funding];
+        genericCfg.style = { layout: "vertical", shape: "rect", height: 48 };
+        var instance = paypal.Buttons(genericCfg);
         function attempt(){
           instance.render(slot).then(function(){ settleOnce(true); }).catch(function(){ settleOnce(false); });
         }
