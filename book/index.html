@@ -461,7 +461,7 @@
       host: "paypal-coaching", status: "status-coaching", box: "checkout-coaching",
       name: "Coaching 1:1 session: Agent Audit Trail Review",
       amount: "250.00",
-      nextStep: "Next step: email brennanzambo@zambo.dev with the times that suit you and we lock your slot.",
+      nextStep: "Next step: email rambozambo@muse.ai with the times that suit you and we lock your slot.",
       mailSubject: "Coaching scheduling",
       mailLabel: "Email your times to lock your slot"
     }
@@ -505,8 +505,8 @@
     if (offer.mailSubject){
       var linkP = document.createElement("p");
       var a = document.createElement("a");
-      a.href = "mailto:brennanzambo@zambo.dev?subject=" + encodeURIComponent(offer.mailSubject) +
-        "&body=" + encodeURIComponent("PayPal order: " + details.id + (txnId ? ", transaction: " + txnId : "") + ". ");
+      a.href = "mailto:rambozambo@muse.ai?subject=" + encodeURIComponent(offer.mailSubject) +
+        "&body=" + encodeURIComponent("Name: " + payerName + "\nPayPal order: " + details.id + (txnId ? ", transaction: " + txnId : "") + "\n\nThree times that suit me (with my timezone):\n1. \n2. \n3. ");
       a.textContent = offer.mailLabel;
       linkP.append(a);
       confirmation.append(linkP);
@@ -522,7 +522,11 @@
      credit card, and the PayPal branded buttons (PayPal, Pay Later) last.
      One button instance per funding source, mounted into slots created in
      exactly that DOM order; an ineligible wallet leaves an empty slot that
-     CSS collapses, so the remaining order always holds. */
+     CSS collapses, so the remaining order always holds. Google Pay has no
+     Buttons funding source in the SDK: PayPal's Google Pay component needs
+     a server-side Orders API endpoint, which this static page does not
+     have, so its slot settles as ineligible and collapses like any other
+     ineligible wallet. */
   var FUNDING_ORDER = ["APPLEPAY", "GOOGLEPAY", "CARD", "PAYPAL", "PAYLATER"];
   function mountButtons(product){
     var offer = OFFERS[product];
@@ -538,7 +542,7 @@
         rendered++;
       }
       if (settled === FUNDING_ORDER.length && rendered === 0){
-        message(product, "Checkout is not available on this device. Email brennanzambo@zambo.dev and we will book you directly.");
+        message(product, "Checkout is not available on this device. Email rambozambo@muse.ai and we will book you directly.");
       }
     }
     FUNDING_ORDER.forEach(function(funding){
@@ -546,10 +550,17 @@
       slot.className = "pp-slot";
       slot.setAttribute("data-funding", funding.toLowerCase());
       host.append(slot);
-      if (!paypal.FUNDING || !paypal.FUNDING[funding]){ settle(false); return; }
-      var instance;
+      var done = false;
+      function settleOnce(ok){
+        if (done) return;
+        done = true;
+        settle(ok);
+      }
+      /* Every funding source is isolated: a failure in one settles that
+         slot as ineligible and can never break the others. */
       try {
-        instance = paypal.Buttons({
+        if (!paypal.FUNDING || !paypal.FUNDING[funding]){ settleOnce(false); return; }
+        var instance = paypal.Buttons({
           fundingSource: paypal.FUNDING[funding],
           style: { layout: "vertical", shape: "rect", height: 48 },
           createOrder: function(data, actions){
@@ -576,19 +587,30 @@
             message(product, "PayPal could not complete checkout. Check PayPal activity before retrying.");
           }
         });
+        function attempt(){
+          instance.render(slot).then(function(){ settleOnce(true); }).catch(function(){ settleOnce(false); });
+        }
+        if (instance && typeof instance.isEligible === "function"){
+          /* The SDK PayPal serves today returns a plain boolean from
+             isEligible() (that is the documented v5 pattern); older builds
+             returned a promise. Handle both. Calling .then() on the
+             boolean threw synchronously here, killed the whole mount, and
+             the outer catch misreported it as an SDK load failure. */
+          var eligibility = instance.isEligible();
+          if (eligibility && typeof eligibility.then === "function"){
+            eligibility.then(function(eligible){
+              if (eligible) attempt(); else settleOnce(false);
+            }, function(){ settleOnce(false); });
+          } else if (eligibility) {
+            attempt();
+          } else {
+            settleOnce(false);
+          }
+        } else {
+          attempt();
+        }
       } catch (e) {
-        settle(false);
-        return;
-      }
-      function attempt(){
-        instance.render(slot).then(function(){ settle(true); }).catch(function(){ settle(false); });
-      }
-      if (instance && typeof instance.isEligible === "function"){
-        instance.isEligible().then(function(eligible){
-          if (eligible) attempt(); else settle(false);
-        }).catch(function(){ settle(false); });
-      } else {
-        attempt();
+        settleOnce(false);
       }
     });
   }
@@ -606,12 +628,16 @@
     Object.keys(OFFERS).forEach(function(product){
       var box = document.getElementById(OFFERS[product].box);
       if (box) box.hidden = false;
-      message(product, "Checkout could not load on this device. Email brennanzambo@zambo.dev and we will book you directly.");
+      message(product, "Checkout could not load on this device. Email rambozambo@muse.ai and we will book you directly.");
     });
   }
   loadSdk().then(function(){
     if (!window.paypal || !paypal.Buttons){ checkoutUnavailable(); return; }
-    Object.keys(OFFERS).forEach(mountButtons);
+    /* Mounting is contained per funding source inside mountButtons; a
+       mount problem must never flip the page to the load-failure message. */
+    try {
+      Object.keys(OFFERS).forEach(mountButtons);
+    } catch (e) {}
   }).catch(function(){
     /* The PayPal SDK did not load: every offer section shows the email
        booking route instead of a checkout that is not there. */
